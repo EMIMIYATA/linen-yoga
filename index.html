@@ -1,1 +1,115 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>linen | YOGA & DIET</title><link rel="stylesheet" href="style.css"></head><body><header><a class="logo" href="./"><span>❋</span><div><i>linen</i><small>YOGA & DIET</small></div></a><a class="pill" href="/login">体験予約 / ログイン</a><button class="menu" aria-label="メニュー" aria-expanded="false">☰</button><nav hidden><a href="/lessons">レッスン</a><a href="/login">ログイン</a></nav></header><main><section class="hero"><div class="edition">ISSUE 01 — MINDFUL DIET & MORNING YOGA</div><p class="eyebrow">自宅から、私らしいボディメイクを</p><h1>毎朝、日の光を浴びて、<br>心地よく整う私へ。</h1><p class="intro">1日15分からのオンラインヨガ。<br>無理な食事制限ではなく、<br>呼吸とやさしい動きで、<br>心と体のバランスを育てます。</p></section><section class="benefits"><div><span>♧</span>オンラインで<br>自宅から</div><div><span>☀</span>1日15分から<br>続けやすい</div><div><span>❋</span>食事と生活も<br>やさしくサポート</div></section><section class="wellness"><p class="edition">YOUR DAILY RITUAL</p><h2>心も、体も、軽やかに。<br>無理なく続く、整うヨガ。</h2><div class="cards"><article><img src="images/body.jpg" alt="ヨガウェア"><p>やさしく<br>ボディメイク</p></article><article><img src="images/mind.jpg" alt="朝のリラックスタイム"><p>心を整える<br>リラックス</p></article><article><img src="images/food.jpg" alt="フルーツの朝食"><p>食習慣も<br>自然に整える</p></article></div><a class="cta" href="/lessons">体験レッスンを探す <span>›</span></a></section></main><script>const b=document.querySelector('.menu'),n=document.querySelector('nav');b.addEventListener('click',()=>{n.hidden=!n.hidden;b.setAttribute('aria-expanded',String(!n.hidden))});</script></body></html>
+
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>linen | YOGA & DIET</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<header>
+  <a class="logo" href="./">
+    <span>❋</span>
+    <div>
+      <i>linen</i>
+      <small>YOGA & DIET</small>
+    </div>
+  </a>
+
+  <a class="pill" href="/login">体験予約 / ログイン</a>
+
+  <button class="menu" aria-label="メニュー" aria-expanded="false">☰</button>
+
+  <nav hidden>
+    <a href="/lessons">レッスン</a>
+    <a href="/login">ログイン</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero" style="background-image:url('./hero.jpg');">
+  <div class="edition">
+    ISSUE 01 — MINDFUL DIET & MORNING YOGA
+  </div>
+
+  <p class="eyebrow">
+    自宅から、私らしいボディメイクを
+  </p>
+
+  <h1>
+    毎朝、日の光を浴びて、<br>
+    心地よく整う私へ。
+  </h1>
+
+  <p class="intro">
+    1日15分からのオンラインヨガ。<br>
+    無理な食事制限ではなく、<br>
+    呼吸とやさしい動きで、<br>
+    心と体のバランスを育てます。
+  </p>
+</section>
+
+<section class="benefits">
+  <div>
+    <span>♧</span>
+    オンラインで<br>自宅から
+  </div>
+  <div>
+    <span>☀</span>
+    1日15分から<br>続けやすい
+  </div>
+  <div>
+    <span>❋</span>
+    食事と生活も<br>やさしくサポート
+  </div>
+</section>
+
+<section class="wellness">
+  <p class="edition">YOUR DAILY RITUAL</p>
+
+  <h2>
+    心も、体も、軽やかに。<br>
+    無理なく続く、整うヨガ。
+  </h2>
+
+  <div class="cards">
+
+    <article>
+      <img src="./body.jpg" alt="ヨガウェア">
+      <p>やさしく<br>ボディメイク</p>
+    </article>
+
+    <article>
+      <img src="./mind.jpg" alt="朝のリラックスタイム">
+      <p>心を整える<br>リラックス</p>
+    </article>
+
+    <article>
+      <img src="./food.jpg" alt="フルーツの朝食">
+      <p>食習慣も<br>自然に整える</p>
+    </article>
+
+  </div>
+
+  <a class="cta" href="/lessons">
+    体験レッスンを探す <span>›</span>
+  </a>
+</section>
+
+</main>
+
+<script>
+const b = document.querySelector('.menu');
+const n = document.querySelector('nav');
+
+b.addEventListener('click', () => {
+  n.hidden = !n.hidden;
+  b.setAttribute('aria-expanded', String(!n.hidden));
+});
+</script>
+
+</body>
+</html>
