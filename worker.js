@@ -315,7 +315,129 @@ export default {
         }, 404);
       }
 
+// 講師プロフィール確認
+if (
+  url.pathname === "/api/instructor/me" &&
+  request.method === "GET"
+) {
+  const user = await currentUser(request, env);
 
+  if (!user) {
+    return json({
+      error: "ログインしてください。"
+    }, 401);
+  }
+
+  const instructor = await env.DB.prepare(
+    "SELECT * FROM instructors WHERE user_id = ?"
+  ).bind(user.id).first();
+
+  return json({
+    success: true,
+    instructor: instructor || null
+  });
+}
+
+// 講師登録申請
+if (
+  url.pathname === "/api/instructor/apply" &&
+  request.method === "POST"
+) {
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return json({
+      error: "ログインしてください。"
+    }, 401);
+  }
+
+  if (user.role !== "customer") {
+    return json({
+      error: "一般会員アカウントで申請してください。"
+    }, 403);
+  }
+
+  if (
+    request.headers.get("Origin") !== url.origin
+  ) {
+    return json({
+      error: "不正なリクエストです。"
+    }, 403);
+  }
+
+  const data = await request.json();
+
+  const displayName =
+    String(data.display_name || "").trim();
+
+  const profile =
+    String(data.profile || "").trim();
+
+  const qualification =
+    String(data.qualification || "").trim();
+
+  const photoUrl =
+    String(data.photo_url || "").trim();
+
+  if (
+    !displayName ||
+    !profile ||
+    displayName.length > 80 ||
+    profile.length > 3000 ||
+    qualification.length > 1000 ||
+    photoUrl.length > 2048
+  ) {
+    return json({
+      error: "入力内容をご確認ください。"
+    }, 400);
+  }
+
+  if (photoUrl) {
+    try {
+      const photo = new URL(photoUrl);
+
+      if (photo.protocol !== "https:") {
+        throw new Error();
+      }
+    } catch {
+      return json({
+        error: "写真はHTTPSのURLを入力してください。"
+      }, 400);
+    }
+  }
+
+  const result = await env.DB.prepare(`
+    INSERT INTO instructors (
+      user_id,
+      display_name,
+      profile,
+      qualification,
+      photo_url,
+      approved,
+      created_at
+    )
+    VALUES (?, ?, ?, ?, ?, 0, ?)
+    ON CONFLICT(user_id) DO NOTHING
+  `).bind(
+    user.id,
+    displayName,
+    profile,
+    qualification,
+    photoUrl,
+    new Date().toISOString()
+  ).run();
+
+  if (!result.meta.changes) {
+    return json({
+      error: "すでに講師登録されています。"
+    }, 409);
+  }
+
+  return json({
+    success: true,
+    message: "講師登録を受け付けました。"
+  }, 201);
+}
       // ログアウト
       if (path === "/api/logout" &&
           method === "POST") {
