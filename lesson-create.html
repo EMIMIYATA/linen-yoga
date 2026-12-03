@@ -4,187 +4,234 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>レッスン作成 | linen</title>
+<title>レッスン管理 | linen</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:#eeece5;
+  color:#5e5e52;
+  font:14px/1.9 'Noto Sans JP',sans-serif;
 }
 
-body {
-  margin: 0;
-  background: #eeece5;
-  color: #5e5e52;
-  font-family: 'Noto Sans JP', sans-serif;
-  font-size: 14px;
-  line-height: 1.9;
+header{
+  padding:24px;
+  text-align:center;
+  background:#faf9f5;
+  border-bottom:1px solid #deddd5;
 }
 
-header {
-  padding: 24px;
-  text-align: center;
-  background: #faf9f5;
-  border-bottom: 1px solid #deddd5;
+.logo{
+  font:36px Georgia,serif;
+  letter-spacing:5px;
 }
 
-.logo {
-  font-family: Georgia, serif;
-  font-size: 36px;
-  letter-spacing: 4px;
+.logo-sub{
+  font-size:10px;
+  letter-spacing:4px;
 }
 
-.logo-sub {
-  font-size: 10px;
-  letter-spacing: 4px;
+main{
+  max-width:600px;
+  margin:auto;
+  padding:28px 20px;
 }
 
-main {
-  max-width: 600px;
-  margin: auto;
-  padding: 28px 20px;
+.hero{
+  padding:20px 0 28px;
 }
 
-.hero {
-  padding: 22px 0 30px;
+.hero h1{
+  font:normal 38px Georgia,serif;
+  margin:12px 0;
 }
 
-.hero h1 {
-  font-family: Georgia, serif;
-  font-size: 38px;
-  font-weight: normal;
-  line-height: 1.3;
-  margin: 12px 0;
+.english{
+  font-size:11px;
+  letter-spacing:3px;
+  color:#929287;
 }
 
-.english {
-  font-size: 11px;
-  letter-spacing: 3px;
-  color: #96968a;
+.card{
+  background:#faf9f5;
+  border-radius:24px;
+  padding:24px;
+  margin-bottom:22px;
 }
 
-h2 {
-  font-family: 'Shippori Mincho', serif;
-  font-size: 23px;
-  font-weight: 500;
-  margin: 12px 0 25px;
+h2{
+  font:500 23px 'Shippori Mincho',serif;
+  margin:10px 0 22px;
 }
 
-.card {
-  background: #faf9f5;
-  border-radius: 24px;
-  padding: 26px;
-  margin-bottom: 24px;
+label{
+  display:block;
+  margin:18px 0 7px;
+  font-size:13px;
 }
 
-label {
-  display: block;
-  margin: 20px 0 8px;
-  font-size: 13px;
+input,select,textarea{
+  width:100%;
+  padding:14px;
+  border:1px solid #d9d9cf;
+  border-radius:10px;
+  background:white;
+  color:#5e5e52;
+  font:inherit;
+  font-size:16px;
 }
 
-input, select, textarea {
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #d9d9cf;
-  border-radius: 10px;
-  background: #fff;
-  color: #5e5e52;
-  font: inherit;
-  font-size: 16px;
+textarea{
+  min-height:130px;
+  resize:vertical;
 }
 
-textarea {
-  min-height: 130px;
-  resize: vertical;
+.check{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:#eeeee5;
+  padding:14px;
+  border-radius:12px;
 }
 
-.check {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
-  background: #eeeee5;
-  border-radius: 12px;
+.check input{
+  width:20px;
+  height:20px;
+  accent-color:#969e89;
 }
 
-.check input {
-  width: 20px;
-  height: 20px;
-  accent-color: #909780;
+button{
+  font:inherit;
+  cursor:pointer;
+  border:0;
+  border-radius:10px;
 }
 
-button {
-  width: 100%;
-  border: none;
-  border-radius: 12px;
-  padding: 17px;
-  background: #969e89;
-  color: white;
-  font: inherit;
-  cursor: pointer;
-  margin-top: 24px;
+.primary{
+  width:100%;
+  background:#969e89;
+  color:white;
+  padding:16px;
+  margin-top:20px;
 }
 
-button:disabled {
-  opacity: .5;
-  cursor: default;
+.secondary{
+  background:#e9e9df;
+  color:#626957;
+  padding:12px;
 }
 
-.note {
-  color: #8c8c80;
-  font-size: 12px;
-  margin-top: 12px;
+.outline{
+  background:transparent;
+  border:1px solid #969e89;
+  color:#747d65;
+  padding:12px;
 }
 
-.lesson {
-  padding: 20px 0;
-  border-bottom: 1px solid #deddd5;
+button:disabled{
+  opacity:.5;
+  cursor:default;
 }
 
-.lesson:last-child {
-  border-bottom: none;
+.note{
+  font-size:12px;
+  color:#89897d;
 }
 
-.lesson strong {
-  display: block;
-  font-size: 17px;
-  font-weight: 500;
+.lesson{
+  padding:22px 0;
+  border-bottom:1px solid #deddd5;
 }
 
-.lesson-info {
-  font-size: 12px;
-  color: #818174;
+.lesson:last-child{
+  border-bottom:0;
 }
 
-.status {
-  display: inline-block;
-  background: #e7e8dd;
-  padding: 3px 12px;
-  border-radius: 20px;
-  font-size: 11px;
-  margin-top: 8px;
+.lesson-title{
+  font-size:18px;
+  font-weight:500;
 }
 
-#message {
-  margin-top: 16px;
-  white-space: pre-wrap;
+.lesson-info{
+  font-size:12px;
+  color:#818174;
 }
 
-a {
-  color: #7d856e;
+.description{
+  font-size:13px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
 
-footer {
-  text-align: center;
-  padding: 25px 10px 50px;
-  letter-spacing: 2px;
-  font-size: 12px;
+.status{
+  display:inline-block;
+  background:#e7e8dd;
+  border-radius:20px;
+  padding:3px 12px;
+  font-size:11px;
+  margin:10px 5px 10px 0;
 }
 
-[hidden] {
-  display: none !important;
+.published{
+  background:#969e89;
+  color:white;
+}
+
+.actions{
+  display:flex;
+  gap:10px;
+  margin-top:14px;
+}
+
+.actions button{
+  flex:1;
+  margin:0;
+  width:auto;
+}
+
+.schedule-link{
+  display:block;
+  text-align:center;
+  text-decoration:none;
+  background:#eeeee5;
+  color:#626957;
+  border-radius:10px;
+  padding:12px;
+  margin-top:10px;
+}
+
+.archive{
+  display:block;
+  margin:14px auto 0;
+  color:#a57970;
+  background:transparent;
+  font-size:12px;
+}
+
+.message{
+  margin-top:15px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+a{
+  color:#7d856e;
+}
+
+footer{
+  text-align:center;
+  padding:25px 10px 50px;
+  font-size:12px;
+  letter-spacing:2px;
+}
+
+[hidden]{
+  display:none!important;
 }
 </style>
 </head>
@@ -198,114 +245,141 @@ footer {
 
 <main>
 
-  <section class="hero">
-    <div class="english">INSTRUCTOR'S ROOM</div>
-    <h1>Create a lesson.</h1>
-    <p>あなたらしいレッスンを、届ける。</p>
-  </section>
+<section class="hero">
+  <div class="english">INSTRUCTOR'S ROOM</div>
+  <h1>My Lessons.</h1>
+  <p>あなたらしいレッスンを、届ける。</p>
+</section>
 
-  <div id="accessMessage" class="card">
-    講師情報を確認しています…
+<div id="accessMessage" class="card">
+  講師情報を確認しています…
+</div>
+
+<div id="panel" hidden>
+
+<section class="card" id="formCard">
+
+  <div class="english" id="formEnglish">
+    NEW LESSON
   </div>
 
-  <div id="lessonPanel" hidden>
+  <h2 id="formTitle">
+    新しいレッスンを作成
+  </h2>
 
-    <section class="card">
+  <form id="lessonForm">
 
-      <div class="english">NEW LESSON</div>
-      <h2>新しいレッスンを作成</h2>
+    <label for="title">レッスン名</label>
+    <input id="title"
+      maxlength="100"
+      placeholder="朝のリラックスヨガ"
+      required>
 
-      <form id="lessonForm">
+    <label for="lessonType">レッスンの種類</label>
 
-        <label for="title">レッスン名</label>
-        <input
-          id="title"
-          maxlength="100"
-          placeholder="朝のリラックスヨガ"
-          required
-        >
+    <select id="lessonType">
+      <option value="personal">
+        パーソナルヨガ
+      </option>
+      <option value="group">
+        グループヨガ
+      </option>
+      <option value="diet">
+        ダイエット指導
+      </option>
+      <option value="monthly">
+        月額制レッスン
+      </option>
+    </select>
 
-        <label for="lessonType">レッスンの種類</label>
-        <select id="lessonType" required>
-          <option value="personal">
-            パーソナルヨガ
-          </option>
-          <option value="group">
-            グループヨガ
-          </option>
-          <option value="diet">
-            ダイエット指導
-          </option>
-          <option value="monthly">
-            月額制レッスン
-          </option>
-        </select>
+    <label for="description">紹介文</label>
 
-        <label for="description">レッスンの紹介文</label>
-        <textarea
-          id="description"
-          maxlength="3000"
-          placeholder="レッスン内容や、おすすめの方などをご記入ください。"
-        ></textarea>
+    <textarea id="description"
+      maxlength="3000"
+      placeholder="レッスンの内容をご記入ください。">
+    </textarea>
 
-        <label for="duration">レッスン時間</label>
-        <select id="duration">
-          <option value="15">15分</option>
-          <option value="30" selected>30分</option>
-          <option value="45">45分</option>
-          <option value="60">60分</option>
-          <option value="90">90分</option>
-          <option value="120">120分</option>
-        </select>
+    <label for="duration">レッスン時間</label>
 
-        <label for="price">料金（円）</label>
-        <input
-          id="price"
-          type="number"
-          min="0"
-          max="1000000"
-          step="1"
-          value="2000"
-          required
-        >
+    <select id="duration">
+      <option value="15">15分</option>
+      <option value="30" selected>30分</option>
+      <option value="45">45分</option>
+      <option value="60">60分</option>
+      <option value="90">90分</option>
+      <option value="120">120分</option>
+    </select>
 
-        <label class="check">
-          <input id="isTrial" type="checkbox">
-          無料体験レッスンにする
-        </label>
+    <label for="price">料金（円）</label>
 
-        <p class="note">
-          無料体験を選択すると料金は0円になります。
-          登録直後のレッスンは非公開です。
-        </p>
+    <input id="price"
+      type="number"
+      min="0"
+      max="1000000"
+      step="1"
+      value="2000"
+      required>
 
-        <button id="saveButton" type="submit">
-          レッスンを登録する
-        </button>
+    <label class="check">
+      <input id="isTrial" type="checkbox">
+      無料体験レッスンにする
+    </label>
 
-        <div id="message" role="status"></div>
+    <p class="note" id="formNote">
+      登録直後のレッスンは非公開です。
+      開催日時を設定すると公開できます。
+    </p>
 
-      </form>
-    </section>
+    <button type="submit"
+      class="primary"
+      id="saveButton">
+      レッスンを登録する
+    </button>
 
-    <section class="card">
+    <button type="button"
+      class="secondary"
+      id="cancelEdit"
+      style="width:100%;margin-top:10px"
+      hidden>
+      編集をキャンセル
+    </button>
 
-      <div class="english">MY LESSONS</div>
-      <h2>登録済みレッスン</h2>
+    <div id="message"
+      class="message"
+      role="status"></div>
 
-      <div id="lessonList">
-        読み込み中…
-      </div>
+  </form>
 
-    </section>
+</section>
 
+<section class="card">
+
+  <div class="english">MY LESSONS</div>
+  <h2>登録済みレッスン</h2>
+
+  <div id="listMessage"
+    class="message"
+    role="status"></div>
+
+  <div id="lessonList">
+    読み込み中…
   </div>
 
-  <p style="text-align:center">
-    <a href="./instructor-dashboard.html">
-      講師マイページに戻る
-    </a>
-  </p>
+</section>
+
+<p style="text-align:center">
+  <a href="./schedule.html">
+    スケジュール管理へ
+  </a>
+</p>
+
+</div>
+
+<p style="text-align:center">
+  <a href="./instructor-dashboard.html">
+    講師マイページに戻る
+  </a>
+</p>
 
 </main>
 
@@ -318,162 +392,481 @@ footer {
 
 const $ = id => document.getElementById(id);
 
+let editingId = null;
+let lessons = [];
+let busy = false;
+
 const typeNames = {
-  personal: "パーソナルヨガ",
-  group: "グループヨガ",
-  diet: "ダイエット指導",
-  monthly: "月額制レッスン"
+  personal:"パーソナルヨガ",
+  group:"グループヨガ",
+  diet:"ダイエット指導",
+  monthly:"月額制レッスン"
 };
 
-async function api(path, data) {
+async function api(path,data){
 
-  const options = {
-    method: data === undefined ? "GET" : "POST",
-    credentials: "same-origin",
-    cache: "no-store",
-    headers: {
-      "Content-Type": "application/json"
+  const options={
+    method:data===undefined?"GET":"POST",
+    credentials:"same-origin",
+    cache:"no-store",
+    headers:{
+      "Content-Type":"application/json"
     }
   };
 
-  if (data !== undefined) {
-    options.body = JSON.stringify(data);
+  if(data!==undefined){
+    options.body=JSON.stringify(data);
   }
 
-  const response = await fetch("/api/" + path, options);
+  const response=await fetch(
+    "/api/"+path,options
+  );
 
-  const result = await response.json();
+  const result=await response.json();
 
-  if (!response.ok) {
+  if(!response.ok){
     throw new Error(
-      result.error || "処理に失敗しました"
+      result.error||"処理に失敗しました"
     );
   }
 
   return result;
+
 }
 
-$("isTrial").onchange = () => {
+function updatePrice(){
 
-  if ($("isTrial").checked) {
-    $("price").value = 0;
-    $("price").disabled = true;
-  } else {
-    $("price").disabled = false;
-    $("price").value = 2000;
+  if($("isTrial").checked){
+    $("price").value=0;
+    $("price").disabled=true;
+  }else{
+    $("price").disabled=false;
+  }
+
+}
+
+$("isTrial").onchange=updatePrice;
+
+function resetForm(){
+
+  editingId=null;
+
+  $("lessonForm").reset();
+
+  $("description").value="";
+
+  $("price").disabled=false;
+
+  $("lessonType").disabled=false;
+
+  $("duration").disabled=false;
+
+  $("formEnglish").textContent="NEW LESSON";
+
+  $("formTitle").textContent=
+    "新しいレッスンを作成";
+
+  $("saveButton").textContent=
+    "レッスンを登録する";
+
+  $("formNote").textContent=
+    "登録直後のレッスンは非公開です。開催日時を設定すると公開できます。";
+
+  $("cancelEdit").hidden=true;
+
+  $("message").textContent="";
+
+}
+
+$("cancelEdit").onclick=()=>{
+
+  if(!busy){
+    resetForm();
   }
 
 };
 
-async function loadLessons() {
+function startEdit(lesson){
 
-  const result = await api("instructor/lessons");
+  if(busy)return;
 
-  const list = $("lessonList");
+  if(Number(lesson.active)===1){
 
-  list.replaceChildren();
+    $("listMessage").textContent=
+      "編集する前に非公開にしてください。";
 
-  if (!result.lessons.length) {
-    list.textContent = "まだレッスンは登録されていません。";
+    return;
+
+  }
+
+  editingId=lesson.id;
+
+  $("title").value=lesson.title;
+
+  $("description").value=
+    lesson.description||"";
+
+  $("lessonType").value=
+    lesson.lesson_type;
+
+  $("duration").value=
+    lesson.duration;
+
+  $("price").value=lesson.price;
+
+  $("isTrial").checked=
+    Number(lesson.is_trial)===1;
+
+  $("lessonType").disabled=true;
+
+  $("duration").disabled=true;
+
+  $("formEnglish").textContent=
+    "EDIT LESSON";
+
+  $("formTitle").textContent=
+    "レッスン内容を編集";
+
+  $("saveButton").textContent=
+    "変更を保存する";
+
+  $("formNote").textContent=
+    "開催枠が登録済みの場合は料金を変更できません。種類・時間の変更は新しいレッスンを作成してください。";
+
+  $("cancelEdit").hidden=false;
+
+  $("message").textContent="";
+
+  $("listMessage").textContent="";
+
+  updatePrice();
+
+  $("formCard").scrollIntoView({
+    behavior:"smooth"
+  });
+
+}
+
+async function manageLesson(lesson,action){
+
+  if(busy)return;
+
+  const messages={
+    publish:"このレッスンを公開しますか？",
+    unpublish:"非公開に変更しますか？",
+    archive:"掲載を停止しますか？登録履歴は残ります。"
+  };
+
+  if(!confirm(messages[action])){
     return;
   }
 
-  for (const lesson of result.lessons) {
+  busy=true;
 
-    const item = document.createElement("div");
-    item.className = "lesson";
+  $("saveButton").disabled=true;
 
-    const title = document.createElement("strong");
-    title.textContent = lesson.title;
+  $("listMessage").textContent=
+    "処理しています…";
 
-    const info = document.createElement("div");
-    info.className = "lesson-info";
+  try{
 
-    info.textContent =
-      (typeNames[lesson.lesson_type] || lesson.lesson_type)
-      + " / " + lesson.duration + "分 / ¥"
-      + Number(lesson.price).toLocaleString("ja-JP");
+    const result=await api(
+      "instructor/lesson-manage",{
+        lesson_id:lesson.id,
+        action:action
+      }
+    );
 
-    const status = document.createElement("span");
-    status.className = "status";
+    $("listMessage").textContent=
+      result.message;
 
-    status.textContent =
-      (Number(lesson.active) === 1 ? "公開中" : "非公開")
-      + (Number(lesson.is_trial) === 1 ? "・無料体験" : "");
+    if(String(editingId)===String(lesson.id)){
+      resetForm();
+    }
 
-    item.append(title, info, status);
+    try{
+      await loadLessons();
+    }catch{
+      $("listMessage").textContent=
+        "変更は保存されました。ページを再読み込みしてください。";
+    }
+
+  }catch(error){
+
+    $("listMessage").textContent=
+      error.message;
+
+  }finally{
+
+    busy=false;
+
+    $("saveButton").disabled=false;
+
+  }
+
+}
+
+function makeButton(text,className,handler){
+
+  const button=document.createElement("button");
+
+  button.type="button";
+
+  button.className=className;
+
+  button.textContent=text;
+
+  button.onclick=handler;
+
+  return button;
+
+}
+
+async function loadLessons(){
+
+  const result=await api(
+    "instructor/lessons"
+  );
+
+  lessons=result.lessons;
+
+  const list=$("lessonList");
+
+  list.replaceChildren();
+
+  if(!lessons.length){
+
+    list.textContent=
+      "まだレッスンは登録されていません。";
+
+    return;
+
+  }
+
+  for(const lesson of lessons){
+
+    const active=Number(lesson.active)===1;
+
+    const item=document.createElement("div");
+
+    item.className="lesson";
+
+    const title=document.createElement("div");
+
+    title.className="lesson-title";
+
+    title.textContent=lesson.title;
+
+    const info=document.createElement("div");
+
+    info.className="lesson-info";
+
+    info.textContent=
+      (typeNames[lesson.lesson_type]||
+      lesson.lesson_type)+
+      " / "+lesson.duration+"分 / ¥"+
+      Number(lesson.price).toLocaleString("ja-JP");
+
+    const description=document.createElement("p");
+
+    description.className="description";
+
+    description.textContent=
+      lesson.description||"";
+
+    const status=document.createElement("span");
+
+    status.className=
+      active?"status published":"status";
+
+    status.textContent=
+      active?"公開中":"非公開";
+
+    item.append(title,info,description,status);
+
+    if(Number(lesson.is_trial)===1){
+
+      const trial=document.createElement("span");
+
+      trial.className="status";
+
+      trial.textContent="無料体験";
+
+      item.append(trial);
+
+    }
+
+    const actions=document.createElement("div");
+
+    actions.className="actions";
+
+    const edit=makeButton(
+      "編集する",
+      "outline",
+      ()=>startEdit(lesson)
+    );
+
+    const publish=makeButton(
+      active?"非公開にする":"公開する",
+      "primary",
+      ()=>manageLesson(
+        lesson,
+        active?"unpublish":"publish"
+      )
+    );
+
+    actions.append(edit,publish);
+
+    item.append(actions);
+
+    const schedule=document.createElement("a");
+
+    schedule.className="schedule-link";
+
+    schedule.href="./schedule.html";
+
+    schedule.textContent=
+      "開催スケジュール管理 ›";
+
+    item.append(schedule);
+
+    if(active){
+
+      const archive=makeButton(
+        "掲載を停止する",
+        "archive",
+        ()=>manageLesson(lesson,"archive")
+      );
+
+      item.append(archive);
+
+    }
+
     list.append(item);
 
   }
+
 }
 
-$("lessonForm").onsubmit = async event => {
+$("lessonForm").onsubmit=async event=>{
 
   event.preventDefault();
 
-  $("saveButton").disabled = true;
-  $("message").textContent = "登録しています…";
+  if(busy)return;
 
-  try {
+  busy=true;
 
-    await api("instructor/lessons", {
-      title: $("title").value.trim(),
-      description: $("description").value.trim(),
-      lesson_type: $("lessonType").value,
-      duration: Number($("duration").value),
-      price: Number($("price").value),
-      is_trial: $("isTrial").checked
-    });
+  $("saveButton").disabled=true;
 
-    $("lessonForm").reset();
-    $("price").disabled = false;
+  $("message").textContent="保存しています…";
 
-    $("message").textContent =
-      "レッスンを登録しました。";
+  const data={
 
-    try {
-      await loadLessons();
-    } catch {
-      $("message").textContent =
-        "登録は完了しました。一覧を更新できなかったため、ページを再読み込みしてください。";
+    title:$("title").value.trim(),
+
+    description:$("description").value.trim(),
+
+    lesson_type:$("lessonType").value,
+
+    duration:Number($("duration").value),
+
+    price:Number($("price").value),
+
+    is_trial:$("isTrial").checked
+
+  };
+
+  try{
+
+    let result;
+
+    if(editingId!==null){
+
+      result=await api(
+        "instructor/lesson-manage",{
+
+          ...data,
+
+          lesson_id:editingId,
+
+          action:"edit"
+
+        }
+      );
+
+    }else{
+
+      result=await api(
+        "instructor/lessons",data
+      );
+
     }
 
-  } catch (error) {
+    resetForm();
 
-    $("message").textContent = error.message;
+    $("message").textContent=
+      result.message||"保存しました。";
 
-  } finally {
+    try{
 
-    $("saveButton").disabled = false;
+      await loadLessons();
+
+    }catch{
+
+      $("message").textContent=
+        "保存は完了しました。ページを再読み込みしてください。";
+
+    }
+
+  }catch(error){
+
+    $("message").textContent=
+      error.message;
+
+  }finally{
+
+    busy=false;
+
+    $("saveButton").disabled=false;
 
   }
 
 };
 
-async function initialize() {
+async function initialize(){
 
-  try {
+  try{
 
     await api("instructor/dashboard");
 
-    $("accessMessage").hidden = true;
-    $("lessonPanel").hidden = false;
+    $("accessMessage").hidden=true;
 
-    try {
+    $("panel").hidden=false;
+
+    resetForm();
+
+    try{
+
       await loadLessons();
-    } catch (error) {
-      $("lessonList").textContent = error.message;
+
+    }catch(error){
+
+      $("lessonList").textContent=
+        error.message;
+
     }
 
-  } catch (error) {
+  }catch(error){
 
-    $("accessMessage").textContent = error.message;
+    $("accessMessage").textContent=
+      error.message;
 
   }
 
 }
 
 initialize();
+
 </script>
 
 </body>
