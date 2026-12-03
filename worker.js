@@ -1579,6 +1579,144 @@ if (
   });
 
 }
+     // お客様の予約一覧
+if (
+  path === "/api/my-bookings" &&
+  method === "GET"
+) {
+
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return json({
+      error: "ログインしてください"
+    }, 401);
+  }
+
+  const result = await env.DB.prepare(`
+    SELECT
+      b.id,
+      b.status,
+      b.created_at,
+      s.start_at,
+      l.title,
+      l.lesson_type,
+      l.duration,
+      l.price,
+      l.is_trial,
+      i.display_name AS instructor_name,
+      CASE
+        WHEN b.status = 'confirmed'
+        AND julianday(s.start_at) > julianday('now')
+        THEN 1
+        ELSE 0
+      END AS can_cancel,
+      CASE
+        WHEN b.status = 'confirmed'
+        AND julianday('now') >=
+          julianday(s.start_at, '-15 minutes')
+        AND julianday('now') <
+          julianday(s.start_at, '+' || l.duration || ' minutes')
+        THEN s.meeting_url
+        ELSE NULL
+      END AS meeting_url
+    FROM bookings b
+    JOIN schedules s
+      ON s.id = b.schedule_id
+    JOIN lessons l
+      ON l.id = s.lesson_id
+    JOIN instructors i
+      ON i.id = l.instructor_id
+    WHERE b.user_id = ?
+    ORDER BY s.start_at DESC
+  `).bind(user.id).all();
+
+  return json({
+    success: true,
+    bookings: result.results
+  });
+
+}
+
+
+// お客様の予約キャンセル
+if (
+  path === "/api/my-bookings/cancel" &&
+  method === "POST"
+) {
+
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return json({
+      error: "ログインしてください"
+    }, 401);
+  }
+
+  if (
+    request.headers.get("Origin") !== url.origin
+  ) {
+    return json({
+      error: "不正なリクエストです"
+    }, 403);
+  }
+
+  let data;
+
+  try {
+    data = await request.json();
+  } catch {
+    return json({
+      error: "入力内容が正しくありません"
+    }, 400);
+  }
+
+  const bookingId = Number(data?.booking_id);
+
+  if (
+    !Number.isSafeInteger(bookingId) ||
+    bookingId < 1
+  ) {
+    return json({
+      error: "予約番号が正しくありません"
+    }, 400);
+  }
+
+  const result = await env.DB.prepare(`
+    UPDATE bookings
+    SET status = 'cancelled'
+    WHERE id = ?
+      AND user_id = ?
+      AND status = 'confirmed'
+      AND EXISTS (
+        SELECT 1
+        FROM schedules s
+        JOIN lessons l
+          ON l.id = s.lesson_id
+        WHERE s.id = bookings.schedule_id
+          AND julianday(s.start_at) >
+              julianday('now')
+          AND l.price = 0
+          AND l.is_trial = 1
+          AND l.lesson_type <> 'monthly'
+      )
+  `).bind(
+    bookingId,
+    user.id
+  ).run();
+
+  if (!result.meta.changes) {
+    return json({
+      error: "この予約はキャンセルできません"
+    }, 409);
+  }
+
+  return json({
+    success: true,
+    message: "予約をキャンセルしました"
+  });
+
+}
       // ログアウト
       if (path === "/api/logout" &&
           method === "POST") {
