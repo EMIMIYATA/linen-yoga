@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>linen | Member's Room</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#f1ede6;
+  color:#61594c;
+  font-family:"Helvetica Neue",sans-serif;
+}
+header{
+  text-align:center;
+  padding:28px 15px 20px;
+}
+.logo{
+  font-family:Georgia,serif;
+  font-size:48px;
+  letter-spacing:4px;
+}
+.subtitle{
+  font-size:10px;
+  letter-spacing:5px;
+}
+.hero{
+  width:100%;
+  height:220px;
+  object-fit:cover;
+  border-radius:16px;
+}
+main{
+  max-width:480px;
+  margin:auto;
+  padding:0 20px 50px;
+}
+h1{
+  font-family:serif;
+  font-weight:400;
+  font-size:23px;
+  text-align:center;
+  line-height:1.8;
+}
+.intro{
+  text-align:center;
+  font-size:13px;
+  color:#93897b;
+  margin-bottom:25px;
+}
+.panel{
+  background:#fffdfa;
+  padding:24px;
+  border-radius:20px;
+  box-shadow:0 8px 30px #63523b0b;
+}
+.tabs{
+  display:flex;
+  margin-bottom:24px;
+}
+.tabs button{
+  flex:1;
+  background:transparent;
+  color:#8b8172;
+  border-bottom:1px solid #ddd5c9;
+  border-radius:0;
+}
+.tabs button.active{
+  color:#626b54;
+  border-bottom:2px solid #828b73;
+}
+label{
+  display:block;
+  font-size:12px;
+  margin:15px 0 8px;
+}
+input{
+  width:100%;
+  padding:15px;
+  border:1px solid #ded8ce;
+  background:#fffdfa;
+  border-radius:8px;
+  font-size:16px;
+  color:#61594c;
+}
+button{
+  border:0;
+  border-radius:9px;
+  padding:15px;
+  font-size:14px;
+  cursor:pointer;
+}
+button:disabled{opacity:.5}
+.primary{
+  width:100%;
+  background:#828b73;
+  color:white;
+  margin-top:24px;
+}
+.secondary{
+  width:100%;
+  background:#eee8df;
+  color:#61594c;
+  margin-top:12px;
+}
+.message{
+  font-size:13px;
+  color:#a05045;
+  line-height:1.7;
+}
+footer{
+  text-align:center;
+  font-size:11px;
+  color:#93897b;
+  padding:30px 0;
+  letter-spacing:2px;
+}
+a{color:#828b73}
+[hidden]{display:none!important}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">linen</div>
+  <div class="subtitle">YOGA & DIET</div>
+</header>
+
+<main>
+
+<img src="./hero.jpg" class="hero" alt="linen yoga">
+
+<h1>私を整える、<br>心地よい時間。</h1>
+
+<p class="intro">
+今日から始める、私らしい習慣。
+</p>
+
+<section class="panel" id="authPanel">
+
+  <div class="tabs">
+    <button id="loginTab" class="active">
+      ログイン
+    </button>
+    <button id="registerTab">
+      新規会員登録
+    </button>
+  </div>
+
+  <form id="loginForm">
+    <label for="loginEmail">
+      メールアドレス
+    </label>
+    <input id="loginEmail" type="email"
+      autocomplete="email" required>
+
+    <label for="loginPassword">
+      パスワード
+    </label>
+    <input id="loginPassword" type="password"
+      autocomplete="current-password" required>
+
+    <button class="primary" type="submit">
+      ログインする
+    </button>
+  </form>
+
+  <form id="registerForm" hidden>
+    <label for="registerName">お名前</label>
+    <input id="registerName" type="text"
+      autocomplete="name" maxlength="100" required>
+
+    <label for="registerEmail">
+      メールアドレス
+    </label>
+    <input id="registerEmail" type="email"
+      autocomplete="email" required>
+
+    <label for="registerPassword">
+      パスワード（12文字以上）
+    </label>
+    <input id="registerPassword" type="password"
+      autocomplete="new-password"
+      minlength="12" maxlength="128" required>
+
+    <button class="primary" type="submit">
+      会員登録する
+    </button>
+  </form>
+
+  <p class="message" id="message"
+    aria-live="polite"></p>
+
+</section>
+
+<section class="panel" id="memberPanel" hidden>
+
+  <p>MEMBER'S ROOM</p>
+
+  <h2 id="memberName"></h2>
+
+  <p>今日も、自分を大切にする時間を。</p>
+
+  <button class="primary" disabled>
+    体験レッスンを予約する（準備中）
+  </button>
+
+  <button class="secondary" disabled>
+    予約履歴（準備中）
+  </button>
+
+  <button class="secondary" id="logoutButton">
+    ログアウト
+  </button>
+
+  <p class="message" id="memberMessage"
+    aria-live="polite"></p>
+
+</section>
+
+<footer>
+  Make time for yourself.
+  <p><a href="./">トップページへ戻る</a></p>
+</footer>
+
+</main>
+
+<script src="./app.js" defer></script>
+
+</body>
+</html>
