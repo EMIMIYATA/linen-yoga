@@ -1,1 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>レッスン作成 | linen</title>
 
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #eeece5;
+  color: #5e5e52;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+header {
+  padding: 24px;
+  text-align: center;
+  background: #faf9f5;
+  border-bottom: 1px solid #deddd5;
+}
+
+.logo {
+  font-family: Georgia, serif;
+  font-size: 36px;
+  letter-spacing: 4px;
+}
+
+.logo-sub {
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+main {
+  max-width: 600px;
+  margin: auto;
+  padding: 28px 20px;
+}
+
+.hero {
+  padding: 22px 0 30px;
+}
+
+.hero h1 {
+  font-family: Georgia, serif;
+  font-size: 38px;
+  font-weight: normal;
+  line-height: 1.3;
+  margin: 12px 0;
+}
+
+.english {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #96968a;
+}
+
+h2 {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 23px;
+  font-weight: 500;
+  margin: 12px 0 25px;
+}
+
+.card {
+  background: #faf9f5;
+  border-radius: 24px;
+  padding: 26px;
+  margin-bottom: 24px;
+}
+
+label {
+  display: block;
+  margin: 20px 0 8px;
+  font-size: 13px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #d9d9cf;
+  border-radius: 10px;
+  background: #fff;
+  color: #5e5e52;
+  font: inherit;
+  font-size: 16px;
+}
+
+textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: #eeeee5;
+  border-radius: 12px;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: #909780;
+}
+
+button {
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  padding: 17px;
+  background: #969e89;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+  margin-top: 24px;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.note {
+  color: #8c8c80;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.lesson {
+  padding: 20px 0;
+  border-bottom: 1px solid #deddd5;
+}
+
+.lesson:last-child {
+  border-bottom: none;
+}
+
+.lesson strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.lesson-info {
+  font-size: 12px;
+  color: #818174;
+}
+
+.status {
+  display: inline-block;
+  background: #e7e8dd;
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  margin-top: 8px;
+}
+
+#message {
+  margin-top: 16px;
+  white-space: pre-wrap;
+}
+
+a {
+  color: #7d856e;
+}
+
+footer {
+  text-align: center;
+  padding: 25px 10px 50px;
+  letter-spacing: 2px;
+  font-size: 12px;
+}
+
+[hidden] {
+  display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">linen</div>
+  <div class="logo-sub">YOGA & DIET</div>
+</header>
+
+<main>
+
+  <section class="hero">
+    <div class="english">INSTRUCTOR'S ROOM</div>
+    <h1>Create a lesson.</h1>
+    <p>あなたらしいレッスンを、届ける。</p>
+  </section>
+
+  <div id="accessMessage" class="card">
+    講師情報を確認しています…
+  </div>
+
+  <div id="lessonPanel" hidden>
+
+    <section class="card">
+
+      <div class="english">NEW LESSON</div>
+      <h2>新しいレッスンを作成</h2>
+
+      <form id="lessonForm">
+
+        <label for="title">レッスン名</label>
+        <input
+          id="title"
+          maxlength="100"
+          placeholder="朝のリラックスヨガ"
+          required
+        >
+
+        <label for="lessonType">レッスンの種類</label>
+        <select id="lessonType" required>
+          <option value="personal">
+            パーソナルヨガ
+          </option>
+          <option value="group">
+            グループヨガ
+          </option>
+          <option value="diet">
+            ダイエット指導
+          </option>
+          <option value="monthly">
+            月額制レッスン
+          </option>
+        </select>
+
+        <label for="description">レッスンの紹介文</label>
+        <textarea
+          id="description"
+          maxlength="3000"
+          placeholder="レッスン内容や、おすすめの方などをご記入ください。"
+        ></textarea>
+
+        <label for="duration">レッスン時間</label>
+        <select id="duration">
+          <option value="15">15分</option>
+          <option value="30" selected>30分</option>
+          <option value="45">45分</option>
+          <option value="60">60分</option>
+          <option value="90">90分</option>
+          <option value="120">120分</option>
+        </select>
+
+        <label for="price">料金（円）</label>
+        <input
+          id="price"
+          type="number"
+          min="0"
+          max="1000000"
+          step="1"
+          value="2000"
+          required
+        >
+
+        <label class="check">
+          <input id="isTrial" type="checkbox">
+          無料体験レッスンにする
+        </label>
+
+        <p class="note">
+          無料体験を選択すると料金は0円になります。
+          登録直後のレッスンは非公開です。
+        </p>
+
+        <button id="saveButton" type="submit">
+          レッスンを登録する
+        </button>
+
+        <div id="message" role="status"></div>
+
+      </form>
+    </section>
+
+    <section class="card">
+
+      <div class="english">MY LESSONS</div>
+      <h2>登録済みレッスン</h2>
+
+      <div id="lessonList">
+        読み込み中…
+      </div>
+
+    </section>
+
+  </div>
+
+  <p style="text-align:center">
+    <a href="./instructor-dashboard.html">
+      講師マイページに戻る
+    </a>
+  </p>
+
+</main>
+
+<footer>
+  Make time for yourself.
+</footer>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const typeNames = {
+  personal: "パーソナルヨガ",
+  group: "グループヨガ",
+  diet: "ダイエット指導",
+  monthly: "月額制レッスン"
+};
+
+async function api(path, data) {
+
+  const options = {
+    method: data === undefined ? "GET" : "POST",
+    credentials: "same-origin",
+    cache: "no-store",
+    headers: {
+      "Content-Type": "application/json"
+    }
+  };
+
+  if (data !== undefined) {
+    options.body = JSON.stringify(data);
+  }
+
+  const response = await fetch("/api/" + path, options);
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      result.error || "処理に失敗しました"
+    );
+  }
+
+  return result;
+}
+
+$("isTrial").onchange = () => {
+
+  if ($("isTrial").checked) {
+    $("price").value = 0;
+    $("price").disabled = true;
+  } else {
+    $("price").disabled = false;
+    $("price").value = 2000;
+  }
+
+};
+
+async function loadLessons() {
+
+  const result = await api("instructor/lessons");
+
+  const list = $("lessonList");
+
+  list.replaceChildren();
+
+  if (!result.lessons.length) {
+    list.textContent = "まだレッスンは登録されていません。";
+    return;
+  }
+
+  for (const lesson of result.lessons) {
+
+    const item = document.createElement("div");
+    item.className = "lesson";
+
+    const title = document.createElement("strong");
+    title.textContent = lesson.title;
+
+    const info = document.createElement("div");
+    info.className = "lesson-info";
+
+    info.textContent =
+      (typeNames[lesson.lesson_type] || lesson.lesson_type)
+      + " / " + lesson.duration + "分 / ¥"
+      + Number(lesson.price).toLocaleString("ja-JP");
+
+    const status = document.createElement("span");
+    status.className = "status";
+
+    status.textContent =
+      (Number(lesson.active) === 1 ? "公開中" : "非公開")
+      + (Number(lesson.is_trial) === 1 ? "・無料体験" : "");
+
+    item.append(title, info, status);
+    list.append(item);
+
+  }
+}
+
+$("lessonForm").onsubmit = async event => {
+
+  event.preventDefault();
+
+  $("saveButton").disabled = true;
+  $("message").textContent = "登録しています…";
+
+  try {
+
+    await api("instructor/lessons", {
+      title: $("title").value.trim(),
+      description: $("description").value.trim(),
+      lesson_type: $("lessonType").value,
+      duration: Number($("duration").value),
+      price: Number($("price").value),
+      is_trial: $("isTrial").checked
+    });
+
+    $("lessonForm").reset();
+    $("price").disabled = false;
+
+    $("message").textContent =
+      "レッスンを登録しました。";
+
+    try {
+      await loadLessons();
+    } catch {
+      $("message").textContent =
+        "登録は完了しました。一覧を更新できなかったため、ページを再読み込みしてください。";
+    }
+
+  } catch (error) {
+
+    $("message").textContent = error.message;
+
+  } finally {
+
+    $("saveButton").disabled = false;
+
+  }
+
+};
+
+async function initialize() {
+
+  try {
+
+    await api("instructor/dashboard");
+
+    $("accessMessage").hidden = true;
+    $("lessonPanel").hidden = false;
+
+    try {
+      await loadLessons();
+    } catch (error) {
+      $("lessonList").textContent = error.message;
+    }
+
+  } catch (error) {
+
+    $("accessMessage").textContent = error.message;
+
+  }
+
+}
+
+initialize();
+</script>
+
+</body>
+</html>
