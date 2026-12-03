@@ -170,20 +170,27 @@ footer{
       パスワード
     </label>
 
-    <input id="password"
-      type="password" autocomplete="current-password"
-      autocomplete="current-password"
-      required>
+  <input id="password"
+  type="password"
+  autocomplete="current-password"
+  required>
 
-    <label style="display:flex;align-items:center;gap:8px;margin:16px 0;">
+<label style="display:flex;align-items:center;gap:8px;margin:12px 0;font-size:13px;">
+  <input type="checkbox"
+    style="width:18px;height:18px;"
+    onchange="document.getElementById('password').type=this.checked?'text':'password'">
+  パスワードを表示する
+</label>
+
+<label style="display:flex;align-items:center;gap:8px;margin:16px 0;font-size:13px;">
   <input type="checkbox" id="rememberMe"
     style="width:18px;height:18px;">
   ログイン状態を保持する（7日間）
 </label>
-    <button class="primary" type="submit">
-      管理画面へログイン
-    </button>
 
+<button class="primary" type="submit">
+  管理画面へログイン
+</button>
   </form>
 
   <p class="message" id="loginMessage"
