@@ -438,6 +438,103 @@ if (
     message: "講師登録を受け付けました。"
   }, 201);
 }
+      // 管理者：講師一覧・審査
+if (
+  url.pathname === "/api/admin/instructors" ||
+  url.pathname === "/api/admin/instructors/review"
+) {
+  const user = await currentUser(request, env);
+
+  if (!user || user.role !== "admin") {
+    return json({
+      error: "管理者権限が必要です。"
+    }, 403);
+  }
+
+  // 講師一覧の取得
+  if (
+    url.pathname === "/api/admin/instructors" &&
+    request.method === "GET"
+  ) {
+    const result = await env.DB.prepare(`
+      SELECT
+        instructors.*,
+        users.email
+      FROM instructors
+      JOIN users
+        ON users.id = instructors.user_id
+      ORDER BY instructors.created_at DESC
+    `).all();
+
+    return json({
+      success: true,
+      instructors: result.results
+    });
+  }
+
+  // 講師の承認・否認
+  if (
+    url.pathname === "/api/admin/instructors/review" &&
+    request.method === "POST"
+  ) {
+    if (
+      request.headers.get("Origin") !== url.origin
+    ) {
+      return json({
+        error: "不正なリクエストです。"
+      }, 403);
+    }
+
+    let data;
+
+    try {
+      data = await request.json();
+    } catch {
+      return json({
+        error: "入力内容が正しくありません。"
+      }, 400);
+    }
+
+    const id = Number(data?.id);
+    const action = data?.action;
+
+    if (
+      !Number.isSafeInteger(id) ||
+      id <= 0 ||
+      !["approve", "reject"].includes(action)
+    ) {
+      return json({
+        error: "入力内容をご確認ください。"
+      }, 400);
+    }
+
+    const approved =
+      action === "approve" ? 1 : -1;
+
+    const result = await env.DB.prepare(`
+      UPDATE instructors
+      SET approved = ?
+      WHERE id = ? AND approved = 0
+    `).bind(approved, id).run();
+
+    if (!result.meta.changes) {
+      return json({
+        error: "審査対象がないか、審査済みです。"
+      }, 409);
+    }
+
+    return json({
+      success: true,
+      message: approved === 1
+        ? "講師を承認しました。"
+        : "講師を否認しました。"
+    });
+  }
+
+  return json({
+    error: "対応していない操作です。"
+  }, 405);
+}
       // ログアウト
       if (path === "/api/logout" &&
           method === "POST") {
