@@ -40,7 +40,23 @@ $("registerTab").onclick = () => showAuth(true);
 
 async function showMember() {
   const result = await api("me");
+if (result.user.role === "admin") {
+  location.replace("./admin.html");
+  return;
+}
 
+const instructorCheck = await fetch(
+  "/api/instructor/dashboard",
+  {
+    credentials: "same-origin",
+    cache: "no-store"
+  }
+);
+
+if (instructorCheck.ok) {
+  location.replace("./instructor-dashboard.html");
+  return;
+}
   $("authPanel").hidden = true;
   $("memberPanel").hidden = false;
   $("memberName").textContent = result.user.name + " 様";
