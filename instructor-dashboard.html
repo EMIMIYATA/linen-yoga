@@ -1,0 +1,148 @@
+ <!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instructor's Room | linen</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#efede6;color:#625e50;font-family:'Noto Sans JP',sans-serif;font-size:14px;line-height:1.9}
+main{max-width:540px;margin:auto;padding:24px 20px 100px}
+header{text-align:center;padding:30px 0}
+.logo{font-family:Georgia,serif;font-size:42px;letter-spacing:5px}
+.sub{font-size:10px;letter-spacing:4px}
+.hero{padding:28px 0}
+h1,h2{font-family:'Shippori Mincho',serif;font-weight:500}
+h1{font-size:30px;margin:0}
+h2{font-size:21px}
+.card{background:#fcfaf6;border-radius:24px;padding:25px;margin-bottom:18px}
+.caption{font-size:11px;letter-spacing:2px;color:#918c7e}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#e8e7dd;border-radius:16px;padding:20px;text-align:center}
+.number{font-family:Georgia,serif;font-size:28px}
+button,.button{display:block;width:100%;border:0;border-radius:12px;padding:17px;background:#929b85;color:white;font:inherit;text-align:center;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+.menu{display:flex;justify-content:space-between;align-items:center;padding:19px 0;border-bottom:1px solid #e7e3db}
+.menu:last-child{border-bottom:0}
+.menu small{color:#999487;font-size:11px}
+a{color:#858d76}
+footer{text-align:center;padding:30px 0;letter-spacing:3px;font-size:11px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo">linen</div>
+<div class="sub">YOGA & DIET</div>
+</header>
+
+<section id="notice" class="card">
+<p id="message">ログイン情報を確認しています...</p>
+<a href="./app.html">会員ログインへ</a>
+<br>
+<a href="./instructor.html">講師登録・審査状況へ</a>
+</section>
+
+<section id="dashboard" hidden>
+<div class="hero">
+<div class="caption">INSTRUCTOR'S ROOM</div>
+<h1 id="name"></h1>
+<p>あなたらしいヨガを、届ける。</p>
+</div>
+
+<div class="card">
+<div class="caption">YOUR ACTIVITY</div>
+<h2>活動状況</h2>
+<div class="stats">
+<div class="stat">
+<div>本日の予約</div>
+<div class="number">—</div>
+</div>
+<div class="stat">
+<div>今月の売上</div>
+<div class="number">—</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<div class="caption">LESSON MANAGEMENT</div>
+<h2>レッスン管理</h2>
+<button disabled>＋ 新しいレッスンを作成（準備中）</button>
+<div class="menu">無料体験レッスン <small>準備中</small></div>
+<div class="menu">パーソナルヨガ <small>準備中</small></div>
+<div class="menu">グループレッスン <small>準備中</small></div>
+<div class="menu">ダイエット指導 <small>準備中</small></div>
+<div class="menu">月額制レッスン <small>準備中</small></div>
+</div>
+
+<div class="card">
+<div class="caption">MY WORK</div>
+<h2>講師メニュー</h2>
+<div class="menu">スケジュール管理 <small>準備中</small></div>
+<div class="menu">予約・生徒管理 <small>準備中</small></div>
+<div class="menu">売上・報酬管理 <small>準備中</small></div>
+<div class="menu">
+<a href="./instructor.html">講師プロフィール・審査状況</a>
+<span>›</span>
+</div>
+</div>
+
+<button id="logout">ログアウト</button>
+</section>
+
+<footer>
+Make time for yourself.
+<br><br>
+<a href="./">トップページへ戻る</a>
+</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+async function initialize(){
+ try{
+  const response = await fetch('/api/instructor/dashboard',{
+   credentials:'same-origin',
+   cache:'no-store'
+  });
+  if(!response.ok){
+   $('message').textContent =
+    response.status===401
+    ? 'ログインしてください。'
+    : response.status===403
+    ? '承認済みの講師のみご利用いただけます。'
+    : '講師ページの接続機能は準備中です。';
+   return;
+  }
+  const data = await response.json();
+  $('name').textContent = data.name + ' 様';
+  $('notice').hidden = true;
+  $('dashboard').hidden = false;
+ }catch(error){
+  $('message').textContent = '接続できませんでした。';
+ }
+}
+
+$('logout').onclick = async ()=>{
+ try{
+  const response = await fetch('/api/logout',{
+   method:'POST',
+   credentials:'same-origin',
+   headers:{'Content-Type':'application/json'},
+   body:'{}'
+  });
+  if(!response.ok)throw new Error();
+  location.href='./app.html';
+ }catch(error){
+  alert('ログアウトできませんでした。');
+ }
+};
+
+initialize();
+</script>
+</body>
+</html>
