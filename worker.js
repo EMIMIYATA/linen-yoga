@@ -687,6 +687,193 @@ if (path === "/api/instructor/lessons") {
     error: "対応していない操作です"
   }, 405);
 }
+     // 講師専用スケジュール管理
+if (path === "/api/instructor/schedules") {
+
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return json({
+      error: "ログインしてください"
+    }, 401);
+  }
+
+  const instructor = await env.DB.prepare(`
+    SELECT id FROM instructors
+    WHERE user_id = ?
+    AND approved = 1
+  `).bind(user.id).first();
+
+  if (!instructor) {
+    return json({
+      error: "承認済みの講師のみ利用できます"
+    }, 403);
+  }
+
+  // スケジュール一覧
+  if (method === "GET") {
+
+    const result = await env.DB.prepare(`
+      SELECT schedules.*,
+        lessons.title,
+        lessons.duration,
+        lessons.lesson_type
+      FROM schedules
+      JOIN lessons
+        ON schedules.lesson_id = lessons.id
+      WHERE lessons.instructor_id = ?
+      ORDER BY schedules.start_at ASC
+    `).bind(instructor.id).all();
+
+    return json({
+      success: true,
+      schedules: result.results
+    });
+  }
+
+  // 開催日時の登録
+  if (method === "POST") {
+
+    if (request.headers.get("Origin") !== url.origin) {
+      return json({
+        error: "不正なリクエストです"
+      }, 403);
+    }
+
+    let data;
+
+    try {
+      data = await request.json();
+    } catch {
+      return json({
+        error: "入力内容が正しくありません"
+      }, 400);
+    }
+
+    const lessonId = Number(data?.lesson_id);
+    const startAt = String(data?.start_at || "");
+    const capacity = Number(data?.capacity);
+    const meetingUrl = String(
+      data?.meeting_url || ""
+    ).trim();
+
+    if (
+      !Number.isInteger(lessonId) ||
+      lessonId < 1 ||
+      !/(Z|[+-]\d{2}:\d{2})$/.test(startAt) ||
+      !Number.isFinite(Date.parse(startAt)) ||
+      Date.parse(startAt) <= Date.now() ||
+      !Number.isInteger(capacity) ||
+      capacity < 1 ||
+      capacity > 100
+    ) {
+      return json({
+        error: "開催日時・定員をご確認ください"
+      }, 400);
+    }
+
+    if (meetingUrl) {
+      try {
+        const meeting = new URL(meetingUrl);
+
+        if (
+          meeting.protocol !== "https:" ||
+          meeting.username ||
+          meeting.password ||
+          meetingUrl.length > 2000
+        ) {
+          throw new Error();
+        }
+
+      } catch {
+        return json({
+          error: "正しいHTTPSのURLを入力してください"
+        }, 400);
+      }
+    }
+
+    // 自分のレッスンか確認
+    const lesson = await env.DB.prepare(`
+      SELECT id, duration, lesson_type
+      FROM lessons
+      WHERE id = ?
+      AND instructor_id = ?
+    `).bind(
+      lessonId,
+      instructor.id
+    ).first();
+
+    if (!lesson) {
+      return json({
+        error: "レッスンが見つかりません"
+      }, 404);
+    }
+
+    if (
+      lesson.lesson_type === "personal" &&
+      capacity !== 1
+    ) {
+      return json({
+        error: "パーソナルレッスンの定員は1名です"
+      }, 400);
+    }
+
+    const start = new Date(startAt);
+    const end = new Date(
+      start.getTime() +
+      Number(lesson.duration) * 60000
+    );
+
+    // 開催時間の重複を防止
+    const result = await env.DB.prepare(`
+      INSERT INTO schedules (
+        lesson_id,
+        start_at,
+        capacity,
+        meeting_url,
+        status
+      )
+      SELECT ?, ?, ?, ?, 'available'
+      WHERE NOT EXISTS (
+        SELECT 1
+        FROM schedules s
+        JOIN lessons l
+          ON s.lesson_id = l.id
+        WHERE l.instructor_id = ?
+        AND s.status != 'cancelled'
+        AND julianday(s.start_at) < julianday(?)
+        AND (
+          julianday(s.start_at)
+          + l.duration / 1440.0
+        ) > julianday(?)
+      )
+    `).bind(
+      lessonId,
+      start.toISOString(),
+      capacity,
+      meetingUrl || null,
+      instructor.id,
+      end.toISOString(),
+      start.toISOString()
+    ).run();
+
+    if (result.meta.changes === 0) {
+      return json({
+        error: "同じ時間帯に別のレッスンがあります"
+      }, 409);
+    }
+
+    return json({
+      success: true,
+      message: "スケジュールを登録しました",
+      schedule_id: result.meta.last_row_id
+    }, 201);
+  }
+
+  return json({
+    error: "対応していない操作です"
+  }, 405);
+}
       // ログアウト
       if (path === "/api/logout" &&
           method === "POST") {
