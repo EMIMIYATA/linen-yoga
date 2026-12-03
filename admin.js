@@ -88,7 +88,8 @@ $("adminLogin").addEventListener("submit", async event => {
   try {
     await api("login", {
       email: $("email").value.trim(),
-      password: $("password").value
+    password: $("password").value,
+remember: $("rememberMe")?.checked === true
     });
 
     const result = await api("me");
