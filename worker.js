@@ -82,7 +82,30 @@ async function loginSession(env, userId, remember = true) {
 
   return `linen_session=${token}; Path=/; HttpOnly; Secure; SameSite=Strict${remember ? '; Max-Age=604800' : ''}`;
 }
+async function sendEmail(env, to, subject, html) {
+  const response = await fetch(
+    "https://api.resend.com/emails",
+    {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        from: env.EMAIL_FROM,
+        to: [to],
+        subject,
+        html
+      })
+    }
+  );
 
+  if (!response.ok) {
+    throw new Error("メール送信に失敗しました");
+  }
+
+  return await response.json();
+}
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
