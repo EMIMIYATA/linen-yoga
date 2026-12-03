@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>linen | Administration</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#f3f0ea;
+  color:#61594c;
+  font-family:"Helvetica Neue",sans-serif;
+}
+header{
+  padding:25px 20px;
+  border-bottom:1px solid #ded8ce;
+  background:#fffdfa;
+}
+.logo{
+  font-family:Georgia,serif;
+  font-size:40px;
+  letter-spacing:4px;
+}
+.subtitle{
+  font-size:10px;
+  letter-spacing:3px;
+  color:#93897b;
+}
+main{
+  max-width:900px;
+  margin:auto;
+  padding:25px 18px 60px;
+}
+h1,h2{
+  font-family:Georgia,serif;
+  font-weight:400;
+}
+h1{font-size:30px}
+h2{font-size:22px}
+.caption{
+  color:#93897b;
+  font-size:12px;
+}
+.panel{
+  background:#fffdfa;
+  border-radius:16px;
+  padding:22px;
+  margin-bottom:18px;
+}
+.login{
+  max-width:440px;
+  margin:25px auto;
+}
+label{
+  display:block;
+  font-size:13px;
+  margin:18px 0 8px;
+}
+input{
+  width:100%;
+  padding:14px;
+  border:1px solid #ded8ce;
+  border-radius:8px;
+  background:#fffdfa;
+  color:#61594c;
+  font-size:16px;
+}
+button{
+  border:0;
+  border-radius:8px;
+  padding:14px;
+  font-size:14px;
+  cursor:pointer;
+}
+button:disabled{
+  opacity:.5;
+  cursor:default;
+}
+.primary{
+  width:100%;
+  background:#828b73;
+  color:white;
+  margin-top:22px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+  margin:22px 0;
+}
+.stat{
+  background:#fffdfa;
+  padding:20px 16px;
+  border-radius:14px;
+}
+.number{
+  font-family:Georgia,serif;
+  font-size:28px;
+  margin-top:12px;
+}
+.menu{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:19px 0;
+  border-bottom:1px solid #eae5dd;
+  background:transparent;
+  color:#61594c;
+  text-align:left;
+  border-radius:0;
+}
+.menu:last-child{border-bottom:0}
+.message{
+  color:#a05045;
+  font-size:13px;
+  line-height:1.7;
+}
+.logout{
+  background:#e7e1d8;
+  color:#61594c;
+  width:100%;
+}
+footer{
+  text-align:center;
+  color:#93897b;
+  font-size:11px;
+  letter-spacing:2px;
+  padding:30px;
+}
+[hidden]{display:none!important}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">linen</div>
+  <div class="subtitle">
+    ADMINISTRATION
+  </div>
+</header>
+
+<main>
+
+<section class="panel login" id="loginPanel">
+
+  <h1>Admin Login</h1>
+
+  <p class="caption">
+    運営者専用ログイン
+  </p>
+
+  <form id="adminLogin">
+
+    <label for="email">
+      メールアドレス
+    </label>
+
+    <input id="email"
+      type="email"
+      autocomplete="username"
+      required>
+
+    <label for="password">
+      パスワード
+    </label>
+
+    <input id="password"
+      type="password"
+      autocomplete="current-password"
+      required>
+
+    <button class="primary" type="submit">
+      管理画面へログイン
+    </button>
+
+  </form>
+
+  <p class="message" id="loginMessage"
+    aria-live="polite"></p>
+
+</section>
+
+<section id="dashboard" hidden>
+
+  <h1>Dashboard</h1>
+
+  <p class="caption">
+    linen 運営管理ダッシュボード
+  </p>
+
+  <p id="adminName"></p>
+
+  <div class="grid">
+
+    <div class="stat">
+      <div class="caption">登録会員数</div>
+      <div class="number" id="userCount">—</div>
+    </div>
+
+    <div class="stat">
+      <div class="caption">登録講師数</div>
+      <div class="number" id="instructorCount">—</div>
+    </div>
+
+    <div class="stat">
+      <div class="caption">体験予約</div>
+      <div class="number" id="bookingCount">—</div>
+    </div>
+
+    <div class="stat">
+      <div class="caption">今月の売上</div>
+      <div class="number" id="sales">—</div>
+    </div>
+
+  </div>
+
+  <section class="panel">
+
+    <h2>Management</h2>
+
+    <button class="menu" id="usersMenu" disabled>
+      会員管理 <span>›</span>
+    </button>
+
+    <button class="menu" id="instructorsMenu" disabled>
+      インストラクター審査 <span>›</span>
+    </button>
+
+    <button class="menu" id="lessonsMenu" disabled>
+      レッスン管理 <span>›</span>
+    </button>
+
+    <button class="menu" id="bookingsMenu" disabled>
+      予約管理 <span>›</span>
+    </button>
+
+    <button class="menu" id="paymentsMenu" disabled>
+      売上・決済管理 <span>›</span>
+    </button>
+
+    <button class="menu" id="settingsMenu" disabled>
+      サービス設定 <span>›</span>
+    </button>
+
+  </section>
+
+  <section class="panel" id="contentPanel" hidden>
+    <h2 id="contentTitle"></h2>
+    <div id="contentBody"></div>
+  </section>
+
+  <p class="message" id="adminMessage"
+    aria-live="polite"></p>
+
+  <button class="logout" id="logoutButton">
+    ログアウト
+  </button>
+
+</section>
+
+</main>
+
+<footer>
+  linen — YOGA & DIET
+</footer>
+
+<script src="./admin.js" defer></script>
+
+</body>
+</html>
