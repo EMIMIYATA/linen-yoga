@@ -284,7 +284,33 @@ export default {
             error: "管理者権限がありません"
           }, 403);
         }
+// 管理者メール送信テスト
+if (
+  path === "/api/admin/test-email" &&
+  method === "POST"
+) {
+  if (request.headers.get("Origin") !== url.origin) {
+    return json({ error: "許可されていない操作です" }, 403);
+  }
 
+  try {
+    await sendEmail(
+      env,
+      admin.email,
+      "linen｜メール送信テスト",
+      "<h2>linen</h2><p>メール送信テストに成功しました。</p>"
+    );
+
+    return json({
+      success: true,
+      message: "テストメールを送信しました"
+    });
+  } catch {
+    return json({
+      error: "メール送信に失敗しました"
+    }, 500);
+  }
+}
         // ダッシュボード集計
         if (
           path === "/api/admin/dashboard" &&
