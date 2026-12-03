@@ -158,5 +158,65 @@ $('logout').onclick = async ()=>{
 
 initialize();
 </script>
-</body>
+<script>
+(async function(){
+
+  try{
+
+    const response = await fetch(
+      "/api/instructor/bookings",
+      {
+        credentials:"same-origin",
+        cache:"no-store"
+      }
+    );
+
+    if(!response.ok)return;
+
+    const data = await response.json();
+
+    const bookings = data.bookings || [];
+
+    const dateKey = value =>
+      new Intl.DateTimeFormat("ja-JP",{
+        timeZone:"Asia/Tokyo",
+        year:"numeric",
+        month:"2-digit",
+        day:"2-digit"
+      }).format(new Date(value));
+
+    const today = dateKey(Date.now());
+
+    const todayCount = bookings.filter(b =>
+      b.status !== "cancelled" &&
+      dateKey(b.start_at) === today
+    ).length;
+
+    const upcomingCount = bookings.filter(b =>
+      b.status === "confirmed" &&
+      new Date(b.start_at).getTime() +
+      Number(b.duration)*60000 > Date.now()
+    ).length;
+
+    const completedCount = bookings.filter(b =>
+      b.status === "completed"
+    ).length;
+
+    document.getElementById("todayCount")
+      .textContent = todayCount + " 件";
+
+    document.getElementById("upcomingCount")
+      .textContent = upcomingCount + " 件";
+
+    document.getElementById("completedCount")
+      .textContent = completedCount + " 件";
+
+  }catch(error){
+
+    console.error(error);
+
+  }
+
+})();
+</script>
 </html>
