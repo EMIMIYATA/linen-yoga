@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+
+<title>講師予約管理 | linen YOGA & DIET</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+
+*{box-sizing:border-box}
+
+:root{
+  --bg:#eeece5;
+  --paper:#faf9f5;
+  --ink:#5e5e52;
+  --green:#969e89;
+  --muted:#89897d;
+  --line:#deddd5;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:14px/1.9 'Noto Sans JP',sans-serif;
+}
+
+header{
+  padding:24px;
+  text-align:center;
+  background:var(--paper);
+  border-bottom:1px solid var(--line);
+}
+
+.logo{
+  font:38px Georgia,serif;
+  letter-spacing:5px;
+}
+
+.logo-sub{
+  font-size:10px;
+  letter-spacing:3px;
+}
+
+main{
+  max-width:650px;
+  margin:auto;
+  padding:20px 20px 60px;
+}
+
+.hero{
+  min-height:220px;
+  border-radius:22px;
+  padding:25px;
+  display:flex;
+  align-items:flex-end;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(250,249,245,.85),
+      rgba(250,249,245,.1)
+    ),
+    url('./hero.jpg') center/cover;
+}
+
+.hero h1{
+  font:normal 36px Georgia,serif;
+  margin:5px 0;
+}
+
+.hero p{
+  font-family:'Shippori Mincho',serif;
+  margin:5px 0;
+}
+
+.english{
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--muted);
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin:20px 0;
+}
+
+.stat{
+  background:var(--paper);
+  border-radius:16px;
+  padding:16px 5px;
+  text-align:center;
+}
+
+.stat-label{
+  font-size:11px;
+  color:var(--muted);
+}
+
+.stat-number{
+  font:34px Georgia,serif;
+  color:#727b65;
+  margin:8px 0;
+}
+
+.tabs{
+  display:flex;
+  gap:10px;
+  margin:25px 0;
+}
+
+.tab{
+  flex:1;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:30px;
+  background:var(--paper);
+  color:var(--ink);
+  font:inherit;
+  cursor:pointer;
+}
+
+.tab.active{
+  background:var(--green);
+  color:white;
+  border-color:var(--green);
+}
+
+.card{
+  background:var(--paper);
+  padding:23px;
+  border-radius:22px;
+  margin-bottom:20px;
+}
+
+.top-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+
+.status{
+  font-size:11px;
+  border-radius:30px;
+  padding:5px 10px;
+  background:#e6e9dd;
+  color:#727b65;
+}
+
+.status.cancelled{
+  background:#eee4e1;
+  color:#997b73;
+}
+
+.status.completed{
+  background:#e8e7e0;
+  color:#77776b;
+}
+
+.lesson-title{
+  font-family:'Shippori Mincho',serif;
+  font-size:25px;
+  font-weight:500;
+  margin:12px 0;
+  overflow-wrap:anywhere;
+}
+
+.muted{
+  color:var(--muted);
+  font-size:12px;
+}
+
+.divider{
+  height:1px;
+  background:var(--line);
+  margin:18px 0;
+}
+
+.customer{
+  display:flex;
+  gap:13px;
+  align-items:center;
+  padding:15px 0;
+}
+
+.avatar{
+  width:46px;
+  height:46px;
+  flex-shrink:0;
+  border-radius:50%;
+  background:#e9e8df;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font:22px Georgia,serif;
+  color:#89897d;
+}
+
+.customer-name{
+  font-size:16px;
+  overflow-wrap:anywhere;
+}
+
+.info{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin:10px 0;
+}
+
+label{
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  margin:18px 0 6px;
+}
+
+input{
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#fff;
+  padding:13px;
+  color:var(--ink);
+  font:16px 'Noto Sans JP',sans-serif;
+}
+
+.primary{
+  display:block;
+  width:100%;
+  border:0;
+  border-radius:12px;
+  background:#879177;
+  color:white;
+  padding:14px;
+  text-align:center;
+  text-decoration:none;
+  font:inherit;
+  margin-top:14px;
+  cursor:pointer;
+}
+
+.secondary{
+  display:block;
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:transparent;
+  color:var(--ink);
+  padding:13px;
+  text-align:center;
+  text-decoration:none;
+  font:inherit;
+  margin-top:12px;
+  cursor:pointer;
+}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.note{
+  font-size:11px;
+  color:var(--muted);
+  text-align:center;
+  margin:10px 0;
+}
+
+.message{
+  color:#727b65;
+  font-size:13px;
+  margin:15px 0;
+}
+
+.error{
+  color:#9b5550;
+}
+
+.empty{
+  background:var(--paper);
+  border-radius:20px;
+  padding:35px 20px;
+  text-align:center;
+  color:var(--muted);
+}
+
+footer{
+  text-align:center;
+  padding:30px;
+  font:italic 18px Georgia,serif;
+  color:var(--muted);
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">linen</div>
+  <div class="logo-sub">
+    INSTRUCTOR'S ROOM
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div>
+    <div class="english">
+      YOUR LESSON MANAGEMENT
+    </div>
+    <h1>Reservations.</h1>
+    <p>レッスン予約管理</p>
+  </div>
+</section>
+
+<section class="stats">
+
+  <div class="stat">
+    <div class="stat-label">本日の予約</div>
+    <div class="stat-number" id="todayCount">
+      —
+    </div>
+    <div class="muted">件</div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-label">今後の予約</div>
+    <div class="stat-number" id="upcomingCount">
+      —
+    </div>
+    <div class="muted">件</div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-label">受講完了</div>
+    <div class="stat-number" id="completedCount">
+      —
+    </div>
+    <div class="muted">件</div>
+  </div>
+
+</section>
+
+<div class="tabs">
+
+  <button type="button"
+    class="tab active"
+    id="upcomingTab">
+    今後の予約
+  </button>
+
+  <button type="button"
+    class="tab"
+    id="historyTab">
+    予約履歴
+  </button>
+
+</div>
+
+<div id="message"
+  class="message"
+  role="status"></div>
+
+<div id="bookingList">
+  予約情報を読み込んでいます…
+</div>
+
+<button type="button"
+  class="secondary"
+  id="refreshButton">
+  予約情報を更新する
+</button>
+
+<a class="secondary"
+  href="./schedule.html">
+  スケジュール管理
+</a>
+
+<a class="secondary"
+  href="./instructor-dashboard.html">
+  講師マイページへ戻る
+</a>
+
+</main>
+
+<footer>
+  Make time for yourself.
+</footer>
+
+<script>
+
+"use strict";
+
+const $=id=>document.getElementById(id);
+
+let bookings=[];
+let mode="upcoming";
+let busy=false;
+let loaded=false;
+
+const types={
+  personal:"PERSONAL YOGA",
+  group:"GROUP YOGA",
+  diet:"DIET SUPPORT",
+  monthly:"MONTHLY LESSON"
+};
+
+function element(tag,className,text){
+
+  const node=document.createElement(tag);
+
+  if(className){
+    node.className=className;
+  }
+
+  if(text!==undefined){
+    node.textContent=text;
+  }
+
+  return node;
+
+}
+
+async function api(path,options={}){
+
+  const response=await fetch(
+    "/api/instructor/"+path,{
+      credentials:"same-origin",
+      cache:"no-store",
+      ...options
+    }
+  );
+
+  const data=await response.json();
+
+  if(!response.ok){
+
+    const error=new Error(
+      data.error||"通信に失敗しました"
+    );
+
+    error.status=response.status;
+
+    throw error;
+
+  }
+
+  return data;
+
+}
+
+function formatDate(value){
+
+  return new Intl.DateTimeFormat("ja-JP",{
+    timeZone:"Asia/Tokyo",
+    year:"numeric",
+    month:"long",
+    day:"numeric",
+    weekday:"short",
+    hour:"2-digit",
+    minute:"2-digit",
+    hourCycle:"h23"
+  }).format(new Date(value));
+
+}
+
+function dateKey(value){
+
+  return new Intl.DateTimeFormat("ja-JP",{
+    timeZone:"Asia/Tokyo",
+    year:"numeric",
+    month:"2-digit",
+    day:"2-digit"
+  }).format(new Date(value));
+
+}
+
+function endTime(booking){
+
+  return new Date(
+    booking.start_at
+  ).getTime()+
+  Number(booking.duration)*60000;
+
+}
+
+function isUpcoming(booking){
+
+  return booking.status==="confirmed"&&
+    endTime(booking)>Date.now();
+
+}
+
+function showMessage(text,error=false){
+
+  $("message").textContent=text;
+
+  $("message").className=
+    error?"message error":"message";
+
+}
+
+function updateStats(){
+
+  const today=dateKey(Date.now());
+
+  $("todayCount").textContent=
+    bookings.filter(b=>
+      b.status!=="cancelled"&&
+      dateKey(b.start_at)===today
+    ).length;
+
+  $("upcomingCount").textContent=
+    bookings.filter(isUpcoming).length;
+
+  $("completedCount").textContent=
+    bookings.filter(b=>
+      b.status==="completed"
+    ).length;
+
+}
+
+function makeInfo(label,value){
+
+  const row=element("div","info");
+
+  row.append(
+    element("span","muted",label),
+    element("strong","",value)
+  );
+
+  return row;
+
+}
+
+function makeCard(booking){
+
+  const card=element("article","card");
+
+  const top=element("div","top-row");
+
+  let statusText="予約確定";
+  let statusClass="status";
+
+  if(booking.status==="cancelled"){
+
+    statusText="キャンセル済み";
+    statusClass+=" cancelled";
+
+  }else if(booking.status==="completed"){
+
+    statusText="受講完了";
+    statusClass+=" completed";
+
+  }else if(!isUpcoming(booking)){
+
+    statusText="完了処理待ち";
+
+  }
+
+  top.append(
+    element(
+      "span","english",
+      types[booking.lesson_type]||"YOGA"
+    ),
+    element(
+      "span",statusClass,statusText
+    )
+  );
+
+  card.append(
+    top,
+    element(
+      "h2","lesson-title",booking.title
+    ),
+    makeInfo(
+      "開催日時",
+      formatDate(booking.start_at)
+    ),
+    makeInfo(
+      "レッスン時間",
+      booking.duration+"分"
+    ),
+    makeInfo(
+      "予約人数",
+      booking.booked_count+
+      " / "+booking.capacity+"名"
+    ),
+    element("div","divider")
+  );
+
+  const customer=element("div","customer");
+
+  const avatar=element(
+    "div","avatar",
+    Array.from(
+      booking.customer_name||"?"
+    )[0]
+  );
+
+  const details=element("div","");
+
+  details.append(
+    element(
+      "div","customer-name",
+      booking.customer_name+" 様"
+    ),
+    element(
+      "div","muted",
+      Number(booking.is_trial)===1
+        ?"体験レッスン"
+        :"通常レッスン"
+    ),
+    element(
+      "div","muted",
+      "予約番号："+booking.booking_id
+    )
+  );
+
+  customer.append(avatar,details);
+
+  card.append(
+    customer,
+    makeInfo(
+      "料金",
+      "¥"+Number(booking.price)
+        .toLocaleString("ja-JP")
+    )
+  );
+
+  if(isUpcoming(booking)){
+
+    card.append(
+      element("div","divider")
+    );
+
+    const label=element(
+      "label","",
+      "オンライン参加URL"
+    );
+
+    const input=element("input","");
+
+    input.type="url";
+    input.placeholder="https://...";
+    input.value=booking.meeting_url||"";
+    input.maxLength=2000;
+    input.disabled=busy;
+
+    input.id="meeting-"+booking.booking_id;
+
+    label.htmlFor=input.id;
+
+    const save=element(
+      "button","primary",
+      "参加URLを保存する"
+    );
+
+    save.type="button";
+    save.disabled=busy;
+
+    save.onclick=()=>{
+      saveMeetingUrl(
+        booking.schedule_id,
+        input.value
+      );
+    };
+
+    card.append(
+      label,
+      input,
+      save,
+      element(
+        "p","note",
+        "同じ開催枠の予約者には共通のURLが設定されます。"
+      ),
+      element(
+        "p","note",
+        "お客様には開始15分前から参加URLが表示されます。"
+      )
+    );
+
+  }
+
+  if(booking.status==="confirmed"){
+
+    const complete=element(
+      "button","secondary",
+      "レッスンを完了する"
+    );
+
+    complete.type="button";
+
+    complete.disabled=
+      busy||
+      Number(booking.can_complete)!==1;
+
+    complete.onclick=()=>{
+      completeBooking(booking);
+    };
+
+    card.append(complete);
+
+    if(Number(booking.can_complete)!==1){
+
+      card.append(
+        element(
+          "p","note",
+          "開催時間終了後に完了処理ができます。"
+        )
+      );
+
+    }
+
+  }
+
+  return card;
+
+}
+
+function render(){
+
+  if(!loaded)return;
+
+  updateStats();
+
+  const list=$("bookingList");
+
+  list.replaceChildren();
+
+  $("upcomingTab").classList.toggle(
+    "active",mode==="upcoming"
+  );
+
+  $("historyTab").classList.toggle(
+    "active",mode==="history"
+  );
+
+  const items=bookings.filter(b=>
+    mode==="upcoming"
+      ?isUpcoming(b)
+      :!isUpcoming(b)
+  );
+
+  if(mode==="upcoming"){
+
+    items.sort((a,b)=>
+      new Date(a.start_at)-
+      new Date(b.start_at)
+    );
+
+  }
+
+  if(!items.length){
+
+    list.append(
+      element(
+        "div","empty",
+        mode==="upcoming"
+          ?"現在、今後の予約はありません。"
+          :"予約履歴はありません。"
+      )
+    );
+
+    return;
+
+  }
+
+  for(const booking of items){
+
+    list.append(makeCard(booking));
+
+  }
+
+}
+
+async function loadBookings(){
+
+  loaded=false;
+
+  try{
+
+    const result=await api("bookings");
+
+    bookings=result.bookings||[];
+
+    loaded=true;
+
+    render();
+
+  }catch(error){
+
+    $("todayCount").textContent="—";
+    $("upcomingCount").textContent="—";
+    $("completedCount").textContent="—";
+
+    const list=$("bookingList");
+
+    list.replaceChildren();
+
+    const empty=element(
+      "div","empty",error.message
+    );
+
+    if(
+      error.status===401||
+      error.status===403
+    ){
+
+      const link=element(
+        "a","primary",
+        "マイページへ戻る"
+      );
+
+      link.href="./app.html";
+
+      empty.append(link);
+
+    }
+
+    list.append(empty);
+
+  }
+
+}
+
+function setBusy(value){
+
+  busy=value;
+
+  $("refreshButton").disabled=value;
+
+  render();
+
+}
+
+async function saveMeetingUrl(
+  scheduleId,value
+){
+
+  if(busy)return;
+
+  const meetingUrl=value.trim();
+
+  try{
+
+    const parsed=new URL(meetingUrl);
+
+    if(
+      parsed.protocol!=="https:"||
+      parsed.username||
+      parsed.password||
+      meetingUrl.length>2000
+    ){
+
+      throw new Error("Invalid URL");
+
+    }
+
+  }catch{
+
+    showMessage(
+      "httpsから始まる正しいURLを入力してください。",
+      true
+    );
+
+    return;
+
+  }
+
+  setBusy(true);
+
+  showMessage("保存しています…");
+
+  try{
+
+    await api("meeting-url",{
+
+      method:"POST",
+
+      headers:{
+        "Content-Type":"application/json"
+      },
+
+      body:JSON.stringify({
+        schedule_id:scheduleId,
+        meeting_url:meetingUrl
+      })
+
+    });
+
+    showMessage(
+      "参加URLを保存しました。"
+    );
+
+    await loadBookings();
+
+  }catch(error){
+
+    showMessage(error.message,true);
+
+  }finally{
+
+    setBusy(false);
+
+  }
+
+}
+
+async function completeBooking(booking){
+
+  if(busy)return;
+
+  const confirmed=window.confirm(
+    booking.customer_name+" 様\n"+
+    booking.title+"\n\n"+
+    "受講済みとして登録しますか？"
+  );
+
+  if(!confirmed)return;
+
+  setBusy(true);
+
+  showMessage("完了処理中…");
+
+  try{
+
+    await api("booking-complete",{
+
+      method:"POST",
+
+      headers:{
+        "Content-Type":"application/json"
+      },
+
+      body:JSON.stringify({
+        booking_id:booking.booking_id
+      })
+
+    });
+
+    mode="history";
+
+    showMessage(
+      "レッスンを完了しました。"
+    );
+
+    await loadBookings();
+
+  }catch(error){
+
+    showMessage(error.message,true);
+
+  }finally{
+
+    setBusy(false);
+
+  }
+
+}
+
+$("upcomingTab").onclick=()=>{
+
+  if(busy)return;
+
+  mode="upcoming";
+
+  render();
+
+};
+
+$("historyTab").onclick=()=>{
+
+  if(busy)return;
+
+  mode="history";
+
+  render();
+
+};
+
+$("refreshButton").onclick=async()=>{
+
+  if(busy)return;
+
+  setBusy(true);
+
+  showMessage("");
+
+  try{
+
+    await loadBookings();
+
+  }finally{
+
+    setBusy(false);
+
+  }
+
+};
+
+loadBookings();
+
+</script>
+
+</body>
+</html>
