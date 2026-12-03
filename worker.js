@@ -212,7 +212,11 @@ export default {
           }, 401);
         }
 
-        const cookie = await loginSession(env, user.id);
+        const cookie = await loginSession(
+  env,
+  user.id,
+  user.role === "admin" ? data.remember === true : true
+);
 
         return json({
           success: true,
