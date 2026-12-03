@@ -2,6 +2,9 @@
   "name": "linen-yoga",
   "main": "worker.js",
   "compatibility_date": "2026-11-29",
+"vars": {
+  "EMAIL_FROM": "linen <linen@mamitte.com>"
+},
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
