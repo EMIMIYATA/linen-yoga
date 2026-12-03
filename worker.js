@@ -63,7 +63,7 @@ async function currentUser(request, env) {
   ).first();
 }
 
-async function loginSession(env, userId) {
+async function loginSession(env, userId, remember = true) {
   const token = hex(
     crypto.getRandomValues(new Uint8Array(32))
   );
@@ -80,7 +80,7 @@ async function loginSession(env, userId) {
     await digest(token), userId, expires
   ).run();
 
-  return `linen_session=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=604800`;
+  return `linen_session=${token}; Path=/; HttpOnly; Secure; SameSite=Strict${remember ? '; Max-Age=604800' : ''}`;
 }
 
 export default {
