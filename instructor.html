@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>linen | Instructor</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#f0ede7;
+ color:#625b4f;
+ font-family:'Noto Sans JP',sans-serif;
+}
+header{
+ background:#fcfaf7;
+ padding:28px 24px;
+ border-bottom:1px solid #ded8ce;
+}
+.logo{
+ font-family:Georgia,serif;
+ font-size:48px;
+ letter-spacing:8px;
+}
+.sub{
+ font-size:11px;
+ letter-spacing:4px;
+ color:#958b7c;
+}
+main{
+ max-width:540px;
+ margin:auto;
+ padding:30px 20px;
+}
+h1{
+ font-family:Georgia,serif;
+ font-size:36px;
+ font-weight:400;
+ margin-bottom:10px;
+}
+h2{
+ font-family:'Shippori Mincho',serif;
+ font-size:22px;
+ font-weight:500;
+}
+p{
+ font-size:13px;
+ line-height:2;
+}
+.card{
+ background:#fcfaf7;
+ border-radius:22px;
+ padding:25px;
+ margin:24px 0;
+}
+label{
+ display:block;
+ font-size:13px;
+ margin:20px 0 8px;
+}
+input,textarea{
+ width:100%;
+ padding:14px;
+ border:1px solid #ded8ce;
+ background:#fff;
+ border-radius:10px;
+ font:inherit;
+ color:#625b4f;
+}
+textarea{
+ min-height:130px;
+ resize:vertical;
+}
+button{
+ width:100%;
+ padding:16px;
+ margin-top:22px;
+ border:0;
+ border-radius:12px;
+ background:#929b87;
+ color:white;
+ font:inherit;
+}
+button:disabled{
+ opacity:.55;
+}
+.notice{
+ background:#e9e9df;
+ padding:16px;
+ border-radius:12px;
+ font-size:12px;
+ line-height:1.9;
+}
+a{color:#7c876e}
+footer{
+ text-align:center;
+ padding:30px;
+ font-size:12px;
+ letter-spacing:2px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">linen</div>
+<div class="sub">INSTRUCTOR</div>
+</header>
+
+<main>
+
+<h1>Teach with linen.</h1>
+
+<h2>あなたらしいヨガを、届ける。</h2>
+
+<p>
+心と身体を整える時間を、もっと身近に。
+あなたの経験や想いを、必要としている方へ。
+linenで講師として活動を始めませんか。
+</p>
+
+<section class="card">
+
+<h2>講師プロフィール登録</h2>
+
+<p>
+会員登録がお済みでない方は、
+先に会員登録をお願いいたします。
+</p>
+
+<a href="app.html">会員登録・ログインはこちら</a>
+
+<form id="instructorForm">
+
+<label for="displayName">講師名・活動名</label>
+<input id="displayName" maxlength="80"
+ placeholder="お客様に表示するお名前" required>
+
+<label for="qualification">保有資格</label>
+<textarea id="qualification" maxlength="1000"
+ placeholder="RYT200、ヨガ指導資格など"></textarea>
+
+<label for="profile">自己紹介・経歴</label>
+<textarea id="profile" maxlength="3000"
+ placeholder="ヨガの経験や得意なレッスンなど" required></textarea>
+
+<label for="photoUrl">プロフィール写真URL</label>
+<input id="photoUrl" type="url"
+ placeholder="https://">
+
+<p>写真の直接アップロード機能は準備中です。</p>
+
+<div class="notice">
+登録後、運営事務局による審査を行います。
+承認されるまでは、お客様にプロフィールは公開されません。
+</div>
+
+<button id="applyButton" type="submit" disabled>
+講師登録を申請する（準備中）
+</button>
+
+<p id="message" role="status"></p>
+
+</form>
+
+</section>
+
+<section class="card">
+<h2>講師としてできること</h2>
+
+<p>01　無料体験レッスン</p>
+<p>02　パーソナルヨガ</p>
+<p>03　グループレッスン</p>
+<p>04　オンラインダイエット指導</p>
+<p>05　月額制レッスン</p>
+
+</section>
+
+</main>
+
+<footer>
+Make time for yourself.
+<p><a href="index.html">トップページへ戻る</a></p>
+</footer>
+
+<script src="./instructor.js" defer></script>
+
+</body>
+</html>
