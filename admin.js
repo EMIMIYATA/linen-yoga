@@ -292,3 +292,19 @@ async function loadInstructors() {
       error.message;
   }
 }
+$("testEmailButton").addEventListener("click", async () => {
+  const button = $("testEmailButton");
+  const message = $("testEmailMessage");
+
+  button.disabled = true;
+  message.textContent = "メールを送信しています…";
+
+  try {
+    const result = await api("admin/test-email", {});
+    message.textContent = result.message;
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
