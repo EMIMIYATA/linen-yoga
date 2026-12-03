@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>スケジュール管理 | linen</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:#eeece5;
+  color:#5e5e52;
+  font:14px/1.9 'Noto Sans JP',sans-serif;
+}
+
+header{
+  background:#faf9f5;
+  text-align:center;
+  padding:24px;
+  border-bottom:1px solid #deddd5;
+}
+
+.logo{
+  font:36px Georgia,serif;
+  letter-spacing:5px;
+}
+
+.logo-sub{
+  font-size:10px;
+  letter-spacing:4px;
+}
+
+main{
+  max-width:600px;
+  margin:auto;
+  padding:28px 20px;
+}
+
+.hero{
+  padding:20px 0 28px;
+}
+
+.hero h1{
+  font:normal 38px Georgia,serif;
+  margin:12px 0;
+}
+
+.caption{
+  font-size:11px;
+  letter-spacing:3px;
+  color:#929287;
+}
+
+.card{
+  background:#faf9f5;
+  padding:24px;
+  border-radius:24px;
+  margin-bottom:22px;
+}
+
+h2{
+  font:500 23px 'Shippori Mincho',serif;
+  margin:10px 0 20px;
+}
+
+.month-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:24px;
+}
+
+.month-title{
+  font:23px Georgia,serif;
+}
+
+.arrow{
+  background:#eeeee5;
+  color:#626957;
+  border:0;
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  font-size:20px;
+  cursor:pointer;
+}
+
+.calendar{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:5px;
+  text-align:center;
+}
+
+.week{
+  font-size:11px;
+  color:#929287;
+  padding-bottom:10px;
+}
+
+.day{
+  aspect-ratio:1;
+  min-width:0;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:#5e5e52;
+  position:relative;
+  font:inherit;
+  cursor:pointer;
+}
+
+.day.selected{
+  background:#969e89;
+  color:#fff;
+}
+
+.day.today{
+  box-shadow:inset 0 0 0 1px #969e89;
+}
+
+.day.has-event:after{
+  content:"";
+  position:absolute;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:#969e89;
+  bottom:5px;
+  left:calc(50% - 2.5px);
+}
+
+.day.selected:after{
+  background:white;
+}
+
+.event{
+  padding:17px 0;
+  border-bottom:1px solid #deddd5;
+}
+
+.event:last-child{
+  border-bottom:0;
+}
+
+.event-title{
+  font-size:16px;
+  font-weight:500;
+}
+
+.event-info{
+  font-size:12px;
+  color:#858578;
+}
+
+label{
+  display:block;
+  margin:18px 0 7px;
+  font-size:13px;
+}
+
+input,select{
+  width:100%;
+  min-width:0;
+  padding:13px;
+  border:1px solid #d9d9cf;
+  border-radius:10px;
+  background:#fff;
+  color:#5e5e52;
+  font:inherit;
+  font-size:16px;
+}
+
+.primary{
+  width:100%;
+  border:0;
+  border-radius:12px;
+  padding:16px;
+  background:#969e89;
+  color:white;
+  font:inherit;
+  cursor:pointer;
+  margin-top:20px;
+}
+
+.primary:disabled{
+  opacity:.5;
+}
+
+.note{
+  font-size:12px;
+  color:#89897d;
+}
+
+#message{
+  margin-top:15px;
+}
+
+a{
+  color:#7d856e;
+}
+
+footer{
+  text-align:center;
+  padding:25px 10px 50px;
+  font-size:12px;
+  letter-spacing:2px;
+}
+
+[hidden]{
+  display:none!important;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">linen</div>
+  <div class="logo-sub">YOGA & DIET</div>
+</header>
+
+<main>
+
+  <section class="hero">
+    <div class="caption">INSTRUCTOR'S ROOM</div>
+    <h1>My Schedule.</h1>
+    <p>レッスンのある毎日を、心地よく。</p>
+  </section>
+
+  <div class="card" id="accessMessage">
+    講師情報を確認しています…
+  </div>
+
+  <div id="panel" hidden>
+
+    <section class="card">
+
+      <div class="month-header">
+        <button class="arrow" id="prev"
+          type="button" aria-label="前の月">‹</button>
+
+        <div class="month-title" id="monthTitle"></div>
+
+        <button class="arrow" id="next"
+          type="button" aria-label="次の月">›</button>
+      </div>
+
+      <div class="calendar" id="calendar"></div>
+
+    </section>
+
+    <section class="card">
+
+      <div class="caption">DAILY SCHEDULE</div>
+
+      <h2 id="selectedTitle"></h2>
+
+      <div id="dailyEvents"></div>
+
+      <button class="primary" id="addButton"
+        type="button">
+        ＋ 開催スケジュールを追加
+      </button>
+
+    </section>
+
+    <section class="card" id="formCard" hidden>
+
+      <div class="caption">NEW SCHEDULE</div>
+
+      <h2>開催日時を登録</h2>
+
+      <form id="scheduleForm">
+
+        <label for="lesson">レッスン</label>
+        <select id="lesson" required></select>
+
+        <label for="date">開催日</label>
+        <input type="date" id="date" required>
+
+        <label for="time">開始時間（日本時間）</label>
+        <input type="time" id="time"
+          value="10:00" required>
+
+        <label for="endTime">終了時間（日本時間）</label>
+        <input id="endTime" readonly>
+
+        <label for="capacity">参加定員</label>
+        <input type="number" id="capacity"
+          min="1" max="100" value="5" required>
+
+        <label for="meeting">オンライン参加URL</label>
+        <input type="url" id="meeting"
+          maxlength="2000"
+          placeholder="https://zoom.us/...">
+
+        <p class="note">
+          ZoomやGoogle MeetなどのURLを登録できます。
+          URLは後から設定することも想定しています。
+        </p>
+
+        <button class="primary" id="saveButton"
+          type="submit">
+          スケジュールを登録する
+        </button>
+
+        <div id="message" role="status"></div>
+
+      </form>
+
+    </section>
+
+    <p style="text-align:center">
+      <a href="./lesson-create.html">
+        レッスンを作成・確認する
+      </a>
+    </p>
+
+  </div>
+
+  <p style="text-align:center">
+    <a href="./instructor-dashboard.html">
+      講師マイページに戻る
+    </a>
+  </p>
+
+</main>
+
+<footer>
+  Make time for yourself.
+</footer>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const pad = n => String(n).padStart(2,"0");
+
+const dateKey = (y,m,d) =>
+  y + "-" + pad(m) + "-" + pad(d);
+
+function japanDate(value){
+
+  const parts = new Intl.DateTimeFormat("en-CA",{
+    timeZone:"Asia/Tokyo",
+    year:"numeric",
+    month:"2-digit",
+    day:"2-digit"
+  }).formatToParts(new Date(value));
+
+  const get = type =>
+    parts.find(p=>p.type===type).value;
+
+  return get("year")+"-"+get("month")+"-"+get("day");
+}
+
+function japanTime(value){
+
+  return new Intl.DateTimeFormat("ja-JP",{
+    timeZone:"Asia/Tokyo",
+    hour:"2-digit",
+    minute:"2-digit",
+    hourCycle:"h23"
+  }).format(new Date(value));
+
+}
+
+const today = japanDate(new Date());
+
+let selectedDate = today;
+
+let year = Number(today.slice(0,4));
+let month = Number(today.slice(5,7))-1;
+
+let lessons = [];
+let schedules = [];
+
+const monthNames = [
+  "January","February","March",
+  "April","May","June",
+  "July","August","September",
+  "October","November","December"
+];
+
+async function api(path,data){
+
+  const options = {
+    method:data===undefined?"GET":"POST",
+    credentials:"same-origin",
+    cache:"no-store",
+    headers:{
+      "Content-Type":"application/json"
+    }
+  };
+
+  if(data!==undefined){
+    options.body=JSON.stringify(data);
+  }
+
+  const response=await fetch("/api/"+path,options);
+  const result=await response.json();
+
+  if(!response.ok){
+    throw new Error(result.error||"処理に失敗しました");
+  }
+
+  return result;
+}
+
+function renderCalendar(){
+
+  $("monthTitle").textContent=
+    monthNames[month]+" "+year;
+
+  const calendar=$("calendar");
+
+  calendar.replaceChildren();
+
+  for(const week of ["日","月","火","水","木","金","土"]){
+
+    const el=document.createElement("div");
+    el.className="week";
+    el.textContent=week;
+    calendar.append(el);
+
+  }
+
+  const first=new Date(year,month,1).getDay();
+
+  const last=new Date(year,month+1,0).getDate();
+
+  for(let i=0;i<first;i++){
+    calendar.append(document.createElement("div"));
+  }
+
+  for(let day=1;day<=last;day++){
+
+    const key=dateKey(year,month+1,day);
+
+    const button=document.createElement("button");
+
+    button.type="button";
+    button.className="day";
+    button.textContent=day;
+
+    if(key===selectedDate){
+      button.classList.add("selected");
+    }
+
+    if(key===today){
+      button.classList.add("today");
+    }
+
+    if(schedules.some(s=>
+      s.status!=="cancelled" &&
+      japanDate(s.start_at)===key
+    )){
+      button.classList.add("has-event");
+    }
+
+    button.onclick=()=>{
+
+      selectedDate=key;
+
+      $("date").value=key;
+
+      renderCalendar();
+      renderEvents();
+      updateEndTime();
+
+    };
+
+    calendar.append(button);
+
+  }
+
+}
+
+function renderEvents(){
+
+  $("selectedTitle").textContent=
+    selectedDate.replace(/-/g," / ");
+
+  const list=$("dailyEvents");
+
+  list.replaceChildren();
+
+  const events=schedules.filter(s=>
+    japanDate(s.start_at)===selectedDate
+  );
+
+  if(!events.length){
+
+    list.textContent=
+      "この日のスケジュールはありません。";
+
+    return;
+
+  }
+
+  for(const event of events){
+
+    const item=document.createElement("div");
+    item.className="event";
+
+    const title=document.createElement("div");
+    title.className="event-title";
+    title.textContent=event.title;
+
+    const info=document.createElement("div");
+    info.className="event-info";
+
+    const end=new Date(
+      Date.parse(event.start_at)+
+      Number(event.duration)*60000
+    );
+
+    info.textContent=
+      japanTime(event.start_at)+" – "+
+      japanTime(end)+" ｜ 定員"+
+      event.capacity+"名"+
+      (event.status==="cancelled"?" ｜ 中止":"");
+
+    item.append(title,info);
+
+    list.append(item);
+
+  }
+
+}
+
+function updateEndTime(){
+
+  const lesson=lessons.find(l=>
+    String(l.id)===$("lesson").value
+  );
+
+  if(!lesson||!$("date").value||!$("time").value){
+
+    $("endTime").value="";
+    return;
+
+  }
+
+  const start=new Date(
+    $("date").value+"T"+
+    $("time").value+":00+09:00"
+  );
+
+  const end=new Date(
+    start.getTime()+Number(lesson.duration)*60000
+  );
+
+  $("endTime").value=japanTime(end)+
+    (japanDate(end)!==$("date").value?"（翌日）":"");
+
+}
+
+function updateCapacity(){
+
+  const lesson=lessons.find(l=>
+    String(l.id)===$("lesson").value
+  );
+
+  if(lesson?.lesson_type==="personal"){
+
+    $("capacity").value=1;
+    $("capacity").max=1;
+    $("capacity").readOnly=true;
+
+  }else{
+
+    $("capacity").max=100;
+    $("capacity").readOnly=false;
+
+  }
+
+  updateEndTime();
+
+}
+
+async function loadLessons(){
+
+  const result=await api("instructor/lessons");
+
+  lessons=result.lessons;
+
+  $("lesson").replaceChildren();
+
+  for(const lesson of lessons){
+
+    const option=document.createElement("option");
+
+    option.value=lesson.id;
+
+    option.textContent=
+      lesson.title+"（"+lesson.duration+"分）";
+
+    $("lesson").append(option);
+
+  }
+
+  $("saveButton").disabled=!lessons.length;
+
+  updateCapacity();
+
+}
+
+async function loadSchedules(){
+
+  const result=await api("instructor/schedules");
+
+  schedules=result.schedules;
+
+  renderCalendar();
+  renderEvents();
+
+}
+
+$("prev").onclick=()=>{
+
+  month--;
+
+  if(month<0){
+    month=11;
+    year--;
+  }
+
+  renderCalendar();
+
+};
+
+$("next").onclick=()=>{
+
+  month++;
+
+  if(month>11){
+    month=0;
+    year++;
+  }
+
+  renderCalendar();
+
+};
+
+$("addButton").onclick=()=>{
+
+  if(!lessons.length){
+
+    location.href="./lesson-create.html";
+
+    return;
+
+  }
+
+  if(selectedDate<today){
+
+    alert("本日以降の日付を選択してください");
+
+    return;
+
+  }
+
+  $("formCard").hidden=false;
+
+  $("date").value=selectedDate;
+
+  updateEndTime();
+
+  $("formCard").scrollIntoView({
+    behavior:"smooth"
+  });
+
+};
+
+$("lesson").onchange=updateCapacity;
+$("time").onchange=updateEndTime;
+$("date").onchange=updateEndTime;
+
+$("scheduleForm").onsubmit=async event=>{
+
+  event.preventDefault();
+
+  $("saveButton").disabled=true;
+
+  $("message").textContent="登録しています…";
+
+  try{
+
+    const start=new Date(
+      $("date").value+"T"+
+      $("time").value+":00+09:00"
+    );
+
+    if(start.getTime()<=Date.now()){
+
+      throw new Error(
+        "現在より後の日時を選択してください"
+      );
+
+    }
+
+    await api("instructor/schedules",{
+
+      lesson_id:Number($("lesson").value),
+
+      start_at:start.toISOString(),
+
+      capacity:Number($("capacity").value),
+
+      meeting_url:$("meeting").value.trim()
+
+    });
+
+    selectedDate=$("date").value;
+
+    year=Number(selectedDate.slice(0,4));
+
+    month=Number(selectedDate.slice(5,7))-1;
+
+    $("message").textContent=
+      "スケジュールを登録しました。";
+
+    try{
+
+      await loadSchedules();
+
+    }catch{
+
+      $("message").textContent=
+        "登録は完了しました。ページを再読み込みしてください。";
+
+    }
+
+  }catch(error){
+
+    $("message").textContent=error.message;
+
+  }finally{
+
+    $("saveButton").disabled=false;
+
+  }
+
+};
+
+async function initialize(){
+
+  try{
+
+    await api("instructor/dashboard");
+
+    $("date").min=today;
+    $("date").value=today;
+
+    await loadLessons();
+
+    await loadSchedules();
+
+    $("accessMessage").hidden=true;
+
+    $("panel").hidden=false;
+
+  }catch(error){
+
+    $("accessMessage").textContent=error.message;
+
+  }
+
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
