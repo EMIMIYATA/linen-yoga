@@ -874,6 +874,213 @@ if (path === "/api/instructor/schedules") {
     error: "対応していない操作です"
   }, 405);
 }
+     // 講師専用レッスン編集・公開管理
+if (path === "/api/instructor/lesson-manage") {
+
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return json({
+      error: "ログインしてください"
+    }, 401);
+  }
+
+  const instructor = await env.DB.prepare(`
+    SELECT id FROM instructors
+    WHERE user_id = ?
+    AND approved = 1
+  `).bind(user.id).first();
+
+  if (!instructor) {
+    return json({
+      error: "承認済みの講師のみ利用できます"
+    }, 403);
+  }
+
+  if (method !== "POST") {
+    return json({
+      error: "対応していない操作です"
+    }, 405);
+  }
+
+  if (request.headers.get("Origin") !== url.origin) {
+    return json({
+      error: "不正なリクエストです"
+    }, 403);
+  }
+
+  let data;
+
+  try {
+    data = await request.json();
+  } catch {
+    return json({
+      error: "入力内容が正しくありません"
+    }, 400);
+  }
+
+  const lessonId = Number(data?.lesson_id);
+  const action = String(data?.action || "");
+
+  if (!Number.isInteger(lessonId) || lessonId < 1) {
+    return json({
+      error: "レッスンを選択してください"
+    }, 400);
+  }
+
+  const lesson = await env.DB.prepare(`
+    SELECT * FROM lessons
+    WHERE id = ?
+    AND instructor_id = ?
+  `).bind(
+    lessonId,
+    instructor.id
+  ).first();
+
+  if (!lesson) {
+    return json({
+      error: "レッスンが見つかりません"
+    }, 404);
+  }
+
+  // レッスンを公開する
+  if (action === "publish") {
+
+    const schedule = await env.DB.prepare(`
+      SELECT id FROM schedules
+      WHERE lesson_id = ?
+      AND status = 'available'
+      AND julianday(start_at) > julianday('now')
+      LIMIT 1
+    `).bind(lessonId).first();
+
+    if (!schedule) {
+      return json({
+        error: "先に開催スケジュールを登録してください"
+      }, 400);
+    }
+
+    await env.DB.prepare(`
+      UPDATE lessons
+      SET active = 1
+      WHERE id = ?
+      AND instructor_id = ?
+    `).bind(
+      lessonId,
+      instructor.id
+    ).run();
+
+    return json({
+      success: true,
+      message: "公開設定に変更しました"
+    });
+  }
+
+  // 非公開・掲載停止
+  if (
+    action === "unpublish" ||
+    action === "archive"
+  ) {
+
+    await env.DB.prepare(`
+      UPDATE lessons
+      SET active = 0
+      WHERE id = ?
+      AND instructor_id = ?
+    `).bind(
+      lessonId,
+      instructor.id
+    ).run();
+
+    return json({
+      success: true,
+      message: "レッスンを非公開にしました"
+    });
+  }
+
+  // レッスン内容を編集
+  if (action === "edit") {
+
+    const title = String(
+      data?.title || ""
+    ).trim();
+
+    const description = String(
+      data?.description || ""
+    ).trim();
+
+    const isTrial =
+      data?.is_trial === true ? 1 : 0;
+
+    const price =
+      isTrial ? 0 : Number(data?.price);
+
+    if (
+      !title ||
+      title.length > 100 ||
+      description.length > 3000 ||
+      !Number.isInteger(price) ||
+      price < 0 ||
+      price > 1000000
+    ) {
+      return json({
+        error: "入力内容をご確認ください"
+      }, 400);
+    }
+
+    // 公開中のレッスンは先に非公開にする
+    if (Number(lesson.active) === 1) {
+      return json({
+        error: "編集する前に非公開にしてください"
+      }, 409);
+    }
+
+    // 開催枠がある場合は料金変更を制限
+    const schedule = await env.DB.prepare(`
+      SELECT id FROM schedules
+      WHERE lesson_id = ?
+      LIMIT 1
+    `).bind(lessonId).first();
+
+    if (
+      schedule &&
+      (
+        Number(lesson.price) !== price ||
+        Number(lesson.is_trial) !== isTrial
+      )
+    ) {
+      return json({
+        error: "開催枠が登録済みのため、料金変更には新しいレッスンを作成してください"
+      }, 409);
+    }
+
+    await env.DB.prepare(`
+      UPDATE lessons
+      SET title = ?,
+          description = ?,
+          price = ?,
+          is_trial = ?
+      WHERE id = ?
+      AND instructor_id = ?
+    `).bind(
+      title,
+      description,
+      price,
+      isTrial,
+      lessonId,
+      instructor.id
+    ).run();
+
+    return json({
+      success: true,
+      message: "レッスンを更新しました"
+    });
+  }
+
+  return json({
+    error: "操作内容が正しくありません"
+  }, 400);
+}
       // ログアウト
       if (path === "/api/logout" &&
           method === "POST") {
