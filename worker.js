@@ -1717,6 +1717,303 @@ if (
   });
 
 }
+      // 講師側の予約一覧
+if (
+  path === "/api/instructor/bookings" &&
+  method === "GET"
+) {
+
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return json({
+      error: "ログインしてください"
+    }, 401);
+  }
+
+  const instructor = await env.DB.prepare(`
+    SELECT id FROM instructors
+    WHERE user_id = ? AND approved = 1
+  `).bind(user.id).first();
+
+  if (!instructor) {
+    return json({
+      error: "承認済みの講師のみ利用できます"
+    }, 403);
+  }
+
+  const result = await env.DB.prepare(`
+    SELECT
+      b.id AS booking_id,
+      b.status,
+      b.created_at,
+      u.name AS customer_name,
+      s.id AS schedule_id,
+      s.start_at,
+      s.capacity,
+      s.meeting_url,
+      l.id AS lesson_id,
+      l.title,
+      l.lesson_type,
+      l.duration,
+      l.price,
+      l.is_trial,
+
+      (
+        SELECT COUNT(*)
+        FROM bookings b2
+        WHERE b2.schedule_id = s.id
+        AND b2.status IN ('confirmed','completed')
+      ) AS booked_count,
+
+      CASE
+        WHEN b.status = 'confirmed'
+        AND julianday('now') >= julianday(
+          s.start_at,
+          '+' || l.duration || ' minutes'
+        )
+        THEN 1 ELSE 0
+      END AS can_complete
+
+    FROM bookings b
+
+    JOIN users u
+      ON u.id = b.user_id
+
+    JOIN schedules s
+      ON s.id = b.schedule_id
+
+    JOIN lessons l
+      ON l.id = s.lesson_id
+
+    WHERE l.instructor_id = ?
+
+    ORDER BY s.start_at DESC, b.id DESC
+
+  `).bind(instructor.id).all();
+
+  return json({
+    success: true,
+    bookings: result.results
+  });
+
+}
+
+
+// 講師によるオンライン参加URLの登録
+if (
+  path === "/api/instructor/meeting-url" &&
+  method === "POST"
+) {
+
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return json({
+      error: "ログインしてください"
+    }, 401);
+  }
+
+  if (request.headers.get("Origin") !== url.origin) {
+    return json({
+      error: "不正なリクエストです"
+    }, 403);
+  }
+
+  const instructor = await env.DB.prepare(`
+    SELECT id FROM instructors
+    WHERE user_id = ? AND approved = 1
+  `).bind(user.id).first();
+
+  if (!instructor) {
+    return json({
+      error: "講師権限がありません"
+    }, 403);
+  }
+
+  let data;
+
+  try {
+    data = await request.json();
+  } catch {
+    return json({
+      error: "入力内容が正しくありません"
+    }, 400);
+  }
+
+  const scheduleId = Number(data?.schedule_id);
+
+  if (
+    !Number.isSafeInteger(scheduleId) ||
+    scheduleId < 1
+  ) {
+    return json({
+      error: "スケジュールが正しくありません"
+    }, 400);
+  }
+
+  const meetingUrl = String(
+    data?.meeting_url ?? ""
+  ).trim();
+
+  try {
+
+    const parsed = new URL(meetingUrl);
+
+    if (
+      parsed.protocol !== "https:" ||
+      parsed.username ||
+      parsed.password ||
+      meetingUrl.length > 2000
+    ) {
+      throw new Error("Invalid URL");
+    }
+
+  } catch {
+
+    return json({
+      error: "httpsから始まる正しいURLを入力してください"
+    }, 400);
+
+  }
+
+  const result = await env.DB.prepare(`
+    UPDATE schedules
+    SET meeting_url = ?
+
+    WHERE id = ?
+    AND status = 'available'
+
+    AND EXISTS (
+      SELECT 1 FROM lessons l
+      WHERE l.id = schedules.lesson_id
+      AND l.instructor_id = ?
+
+      AND julianday('now') < julianday(
+        schedules.start_at,
+        '+' || l.duration || ' minutes'
+      )
+    )
+
+  `).bind(
+    meetingUrl,
+    scheduleId,
+    instructor.id
+  ).run();
+
+  if (!result.meta.changes) {
+    return json({
+      error: "このスケジュールは変更できません"
+    }, 409);
+  }
+
+  return json({
+    success: true,
+    message: "参加URLを保存しました"
+  });
+
+}
+
+
+// 講師によるレッスン完了処理
+if (
+  path === "/api/instructor/booking-complete" &&
+  method === "POST"
+) {
+
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return json({
+      error: "ログインしてください"
+    }, 401);
+  }
+
+  if (request.headers.get("Origin") !== url.origin) {
+    return json({
+      error: "不正なリクエストです"
+    }, 403);
+  }
+
+  const instructor = await env.DB.prepare(`
+    SELECT id FROM instructors
+    WHERE user_id = ? AND approved = 1
+  `).bind(user.id).first();
+
+  if (!instructor) {
+    return json({
+      error: "講師権限がありません"
+    }, 403);
+  }
+
+  let data;
+
+  try {
+    data = await request.json();
+  } catch {
+    return json({
+      error: "入力内容が正しくありません"
+    }, 400);
+  }
+
+  const bookingId = Number(data?.booking_id);
+
+  if (
+    !Number.isSafeInteger(bookingId) ||
+    bookingId < 1
+  ) {
+    return json({
+      error: "予約番号が正しくありません"
+    }, 400);
+  }
+
+  const result = await env.DB.prepare(`
+    UPDATE bookings
+
+    SET status = 'completed'
+
+    WHERE id = ?
+    AND status = 'confirmed'
+
+    AND EXISTS (
+
+      SELECT 1
+
+      FROM schedules s
+
+      JOIN lessons l
+        ON l.id = s.lesson_id
+
+      WHERE s.id = bookings.schedule_id
+
+      AND l.instructor_id = ?
+
+      AND julianday('now') >= julianday(
+        s.start_at,
+        '+' || l.duration || ' minutes'
+      )
+
+    )
+
+  `).bind(
+    bookingId,
+    instructor.id
+  ).run();
+
+  if (!result.meta.changes) {
+
+    return json({
+      error: "この予約はまだ完了処理できません"
+    }, 409);
+
+  }
+
+  return json({
+    success: true,
+    message: "レッスンを完了しました"
+  });
+
+}
       // ログアウト
       if (path === "/api/logout" &&
           method === "POST") {
