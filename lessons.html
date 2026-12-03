@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>レッスンを探す | linen YOGA & DIET</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+  --bg:#eeece5;
+  --paper:#faf9f5;
+  --ink:#5e5e52;
+  --green:#969e89;
+  --muted:#89897d;
+  --line:#deddd5;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:14px/1.9 'Noto Sans JP',sans-serif;
+}
+
+header{
+  background:var(--paper);
+  padding:24px;
+  text-align:center;
+  border-bottom:1px solid var(--line);
+}
+
+.logo{
+  font:38px Georgia,serif;
+  letter-spacing:5px;
+}
+
+.logo-sub{
+  font-size:10px;
+  letter-spacing:4px;
+}
+
+main{
+  max-width:650px;
+  margin:auto;
+  padding:20px 20px 120px;
+}
+
+.hero{
+  position:relative;
+  min-height:280px;
+  border-radius:24px;
+  overflow:hidden;
+  background:linear-gradient(
+    135deg,#deddd0,#bfc5b2
+  );
+  display:flex;
+  align-items:flex-end;
+  padding:28px;
+}
+
+.hero-content{
+  position:relative;
+  z-index:1;
+}
+
+.hero h1{
+  font:normal 42px/1.15 Georgia,serif;
+  margin:12px 0;
+}
+
+.hero p{
+  font-family:'Shippori Mincho',serif;
+  font-size:16px;
+}
+
+.english{
+  font-size:10px;
+  letter-spacing:3px;
+  color:#858578;
+}
+
+.search-area{
+  margin:24px 0;
+}
+
+.search{
+  display:flex;
+  align-items:center;
+  background:var(--paper);
+  border-radius:14px;
+  padding:8px 12px;
+  gap:8px;
+  border:1px solid var(--line);
+}
+
+.search input{
+  border:0;
+  background:transparent;
+  outline:none;
+  flex:1;
+  min-width:0;
+  padding:10px 0;
+  color:var(--ink);
+  font:inherit;
+  font-size:16px;
+}
+
+.search button{
+  border:0;
+  background:transparent;
+  color:var(--ink);
+  padding:8px;
+  cursor:pointer;
+}
+
+.categories{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:18px 0 5px;
+  scrollbar-width:none;
+}
+
+.categories::-webkit-scrollbar{
+  display:none;
+}
+
+.category{
+  flex-shrink:0;
+  border:1px solid var(--line);
+  border-radius:30px;
+  padding:10px 16px;
+  background:var(--paper);
+  color:var(--ink);
+  font:inherit;
+  font-size:12px;
+  cursor:pointer;
+}
+
+.category.active{
+  background:var(--green);
+  color:white;
+  border-color:var(--green);
+}
+
+.section-heading{
+  margin:28px 0 20px;
+}
+
+.section-heading h2{
+  font:normal 30px Georgia,serif;
+  margin:8px 0;
+}
+
+.count{
+  font-size:12px;
+  color:var(--muted);
+}
+
+.lesson-card{
+  background:var(--paper);
+  border-radius:22px;
+  overflow:hidden;
+  margin-bottom:22px;
+}
+
+.lesson-cover{
+  height:180px;
+  background:linear-gradient(
+    145deg,#e7e3d8,#bfc6b3
+  );
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#727b65;
+}
+
+.lesson-cover svg{
+  width:70px;
+  height:70px;
+  stroke-width:.8;
+}
+
+.lesson-content{
+  padding:22px;
+}
+
+.lesson-title{
+  font-family:'Shippori Mincho',serif;
+  font-size:23px;
+  font-weight:500;
+  margin:10px 0;
+  overflow-wrap:anywhere;
+}
+
+.instructor{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:14px 0;
+}
+
+.avatar{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:#e4e6dc;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  flex-shrink:0;
+}
+
+.avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.instructor-name{
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+
+.description{
+  font-size:13px;
+  color:var(--muted);
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.price-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin:18px 0;
+}
+
+.price{
+  font:26px Georgia,serif;
+  color:#727b65;
+}
+
+.trial{
+  background:#e6e9dd;
+  color:#727b65;
+  font-size:11px;
+  border-radius:20px;
+  padding:5px 12px;
+}
+
+.schedule{
+  padding:12px;
+  background:#eeeee5;
+  border-radius:10px;
+  font-size:12px;
+  margin:12px 0;
+}
+
+.primary{
+  display:block;
+  width:100%;
+  border:0;
+  border-radius:12px;
+  padding:15px;
+  background:var(--green);
+  color:white;
+  font:inherit;
+  text-align:center;
+  text-decoration:none;
+  cursor:pointer;
+  margin-top:16px;
+}
+
+.empty{
+  background:var(--paper);
+  border-radius:18px;
+  padding:35px 20px;
+  text-align:center;
+  color:var(--muted);
+}
+
+nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  z-index:10;
+  background:#faf9f5;
+  border-top:1px solid var(--line);
+  padding:12px 0 calc(
+    12px + env(safe-area-inset-bottom)
+  );
+}
+
+.nav-inner{
+  max-width:650px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+}
+
+.nav-item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+  text-decoration:none;
+  color:#89897d;
+  font-size:10px;
+}
+
+.nav-item svg{
+  width:23px;
+  height:23px;
+}
+
+.nav-item.active{
+  color:#68765b;
+}
+
+dialog{
+  border:0;
+  border-radius:24px;
+  padding:25px;
+  width:calc(100% - 32px);
+  max-width:500px;
+  max-height:85dvh;
+  overflow:auto;
+  background:var(--paper);
+  color:var(--ink);
+}
+
+dialog::backdrop{
+  background:rgba(45,45,38,.45);
+}
+
+.close{
+  display:block;
+  margin-left:auto;
+  border:0;
+  background:#eeeee5;
+  color:var(--ink);
+  border-radius:50%;
+  width:35px;
+  height:35px;
+  font-size:20px;
+  cursor:pointer;
+}
+
+.detail-schedule{
+  border-bottom:1px solid var(--line);
+  padding:14px 0;
+}
+
+.detail-heading{
+  font-family:'Shippori Mincho',serif;
+  font-size:21px;
+  font-weight:500;
+}
+
+.note{
+  color:var(--muted);
+  font-size:12px;
+}
+
+svg{
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">linen</div>
+  <div class="logo-sub">YOGA & DIET</div>
+</header>
+
+<main>
+
+<section class="hero">
+
+  <div class="hero-content">
+
+    <div class="english">
+      YOUR WELLNESS JOURNEY
+    </div>
+
+    <h1>Find your<br>balance.</h1>
+
+    <p>自分を大切にする、ひととき。</p>
+
+  </div>
+
+</section>
+
+<section class="search-area">
+
+  <form class="search" id="searchForm">
+
+    <svg width="22" height="22"
+      viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6.5"/>
+      <path d="m16 16 5 5"/>
+    </svg>
+
+    <input id="keyword"
+      maxlength="100"
+      aria-label="講師・レッスンを探す"
+      placeholder="講師・レッスンを探す">
+
+    <button type="submit">検索</button>
+
+  </form>
+
+  <div class="categories" id="categories">
+
+    <button class="category active"
+      data-category="all">すべて</button>
+
+    <button class="category"
+      data-category="trial">無料体験</button>
+
+    <button class="category"
+      data-category="personal">パーソナル</button>
+
+    <button class="category"
+      data-category="group">グループ</button>
+
+    <button class="category"
+      data-category="diet">ダイエット</button>
+
+    <button class="category"
+      data-category="monthly">月額制</button>
+
+  </div>
+
+</section>
+
+<section class="section-heading">
+
+  <div class="english">
+    DISCOVER YOUR WELLNESS
+  </div>
+
+  <h2>Find your lesson.</h2>
+
+  <div class="count" id="count"></div>
+
+</section>
+
+<div id="lessonList">
+  レッスンを読み込んでいます…
+</div>
+
+</main>
+
+<nav>
+
+<div class="nav-inner">
+
+  <a class="nav-item" href="./">
+
+    <svg viewBox="0 0 24 24">
+      <path d="m3 10 9-7 9 7v11H3z"/>
+      <path d="M9 21v-8h6v8"/>
+    </svg>
+
+    ホーム
+
+  </a>
+
+  <a class="nav-item active"
+    href="./lessons.html">
+
+    <svg viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6.5"/>
+      <path d="m16 16 5 5"/>
+    </svg>
+
+    探す
+
+  </a>
+
+  <a class="nav-item" href="./app.html">
+
+    <svg viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18"
+        height="16" rx="2"/>
+      <path d="M7 3v4M17 3v4M3 10h18"/>
+    </svg>
+
+    予約
+
+  </a>
+
+  <a class="nav-item" href="./app.html">
+
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="7" r="4"/>
+      <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+    </svg>
+
+    マイページ
+
+  </a>
+
+</div>
+
+</nav>
+
+<dialog id="detailDialog">
+
+  <button class="close" id="closeDetail"
+    aria-label="閉じる">×</button>
+
+  <div id="detailContent"></div>
+
+</dialog>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+
+let category="all";
+let searchVersion=0;
+let detailVersion=0;
+
+const types={
+  personal:"PERSONAL YOGA",
+  group:"GROUP YOGA",
+  diet:"DIET SUPPORT",
+  monthly:"MONTHLY LESSON"
+};
+
+function element(tag,className,text){
+
+  const node=document.createElement(tag);
+
+  if(className){
+    node.className=className;
+  }
+
+  if(text!==undefined){
+    node.textContent=text;
+  }
+
+  return node;
+
+}
+
+async function api(path){
+
+  const response=await fetch(
+    "/api/"+path,{
+      credentials:"same-origin",
+      cache:"no-store"
+    }
+  );
+
+  const result=await response.json();
+
+  if(!response.ok){
+    throw new Error(
+      result.error||"読み込みに失敗しました"
+    );
+  }
+
+  return result;
+
+}
+
+function formatDate(value){
+
+  return new Intl.DateTimeFormat("ja-JP",{
+    timeZone:"Asia/Tokyo",
+    month:"long",
+    day:"numeric",
+    weekday:"short",
+    hour:"2-digit",
+    minute:"2-digit",
+    hourCycle:"h23"
+  }).format(new Date(value));
+
+}
+
+function formatPrice(lesson){
+
+  return "¥"+
+    Number(lesson.price).toLocaleString("ja-JP")+
+    (lesson.lesson_type==="monthly" &&
+    Number(lesson.is_trial)!==1 ? " / 月" : "");
+
+}
+
+function makeAvatar(lesson){
+
+  const avatar=element("div","avatar");
+
+  const fallback=String(
+    lesson.instructor_name||"L"
+  ).slice(0,1);
+
+  avatar.textContent=fallback;
+
+  if(lesson.instructor_photo){
+
+    try{
+
+      const url=new URL(
+        lesson.instructor_photo,
+        location.origin
+      );
+
+      if(url.protocol==="https:"){
+
+        const img=document.createElement("img");
+
+        img.alt="講師プロフィール写真";
+
+        img.loading="lazy";
+
+        img.referrerPolicy="no-referrer";
+
+        img.onerror=()=>{
+          avatar.textContent=fallback;
+        };
+
+        avatar.replaceChildren(img);
+
+        img.src=url.href;
+
+      }
+
+    }catch{}
+
+  }
+
+  return avatar;
+
+}
+
+function makeCover(){
+
+  const cover=element("div","lesson-cover");
+
+  cover.innerHTML=
+    '<svg viewBox="0 0 80 80" aria-hidden="true">'+
+    '<circle cx="40" cy="16" r="7"/>'+
+    '<path d="M40 24v23M40 29 23 39 12 30'+
+    'M40 29 57 39 68 30'+
+    'M40 47 21 59 8 59 8 66 72 66'+
+    ' 72 59 59 59 40 47"/>'+
+    '</svg>';
+
+  return cover;
+
+}
+
+function makeCard(lesson){
+
+  const card=element("article","lesson-card");
+
+  const content=element("div","lesson-content");
+
+  const type=element(
+    "div","english",
+    types[lesson.lesson_type]||"YOGA"
+  );
+
+  const title=element(
+    "h3","lesson-title",lesson.title
+  );
+
+  const instructor=element("div","instructor");
+
+  instructor.append(
+    makeAvatar(lesson),
+    element(
+      "div","instructor-name",
+      "講師 "+(lesson.instructor_name||"")+
+      " ｜ "+lesson.duration+"分"
+    )
+  );
+
+  const description=element(
+    "p","description",
+    String(lesson.description||"").slice(0,100)
+  );
+
+  const priceRow=element("div","price-row");
+
+  priceRow.append(
+    element("span","price",formatPrice(lesson))
+  );
+
+  if(Number(lesson.is_trial)===1){
+
+    priceRow.append(
+      element("span","trial","無料体験")
+    );
+
+  }
+
+  const schedule=element(
+    "div","schedule",
+    "次回開催 ｜ "+formatDate(
+      lesson.next_start_at
+    )
+  );
+
+  const button=element(
+    "button","primary",
+    "レッスン詳細を見る"
+  );
+
+  button.type="button";
+
+  button.onclick=()=>openDetail(lesson.id);
+
+  content.append(
+    type,title,instructor,description,
+    priceRow,schedule,button
+  );
+
+  card.append(makeCover(),content);
+
+  return card;
+
+}
+
+async function loadLessons(){
+
+  const version=++searchVersion;
+
+  const list=$("lessonList");
+
+  list.textContent="読み込み中…";
+
+  $("count").textContent="";
+
+  try{
+
+    const params=new URLSearchParams({
+      q:$("keyword").value.trim(),
+      category:category
+    });
+
+    const result=await api(
+      "lessons?"+params.toString()
+    );
+
+    if(version!==searchVersion)return;
+
+    list.replaceChildren();
+
+    $("count").textContent=
+      result.lessons.length+"件のレッスン";
+
+    if(!result.lessons.length){
+
+      list.append(
+        element(
+          "div","empty",
+          "該当するレッスンがありません。"
+        )
+      );
+
+      return;
+
+    }
+
+    for(const lesson of result.lessons){
+
+      list.append(makeCard(lesson));
+
+    }
+
+  }catch(error){
+
+    if(version!==searchVersion)return;
+
+    list.textContent=error.message;
+
+  }
+
+}
+
+async function openDetail(id){
+
+  const version=++detailVersion;
+
+  const content=$("detailContent");
+
+  content.textContent="読み込み中…";
+
+  if(!$("detailDialog").open){
+
+    $("detailDialog").showModal();
+
+  }
+
+  try{
+
+    const result=await api(
+      "lesson-detail?id="+encodeURIComponent(id)
+    );
+
+    if(version!==detailVersion)return;
+
+    const lesson=result.lesson;
+
+    content.replaceChildren();
+
+    content.append(
+      element(
+        "div","english",
+        types[lesson.lesson_type]||"YOGA"
+      ),
+      element(
+        "h2","lesson-title",lesson.title
+      ),
+      element(
+        "div","price",formatPrice(lesson)
+      ),
+      element(
+        "p","note",lesson.duration+"分"
+      ),
+      element(
+        "p","description",lesson.description||""
+      )
+    );
+
+    const instructor=element("div","instructor");
+
+    instructor.append(
+      makeAvatar(lesson),
+      element(
+        "strong","instructor-name",
+        lesson.instructor_name||""
+      )
+    );
+
+    content.append(
+      element("h3","detail-heading","講師紹介"),
+      instructor,
+      element(
+        "p","description",
+        lesson.instructor_profile||""
+      ),
+      element(
+        "p","note",lesson.qualification||""
+      ),
+      element(
+        "h3","detail-heading","開催スケジュール"
+      )
+    );
+
+    if(!result.schedules.length){
+
+      content.append(
+        element(
+          "p","note","現在、開催予定はありません。"
+        )
+      );
+
+    }
+
+    for(const schedule of result.schedules){
+
+      const item=element(
+        "div","detail-schedule"
+      );
+
+      item.append(
+        element(
+          "strong","",
+          formatDate(schedule.start_at)
+        ),
+        element(
+          "div","note",
+          "定員 "+schedule.capacity+"名"
+        )
+      );
+
+      content.append(item);
+
+    }
+
+    content.append(
+      element(
+        "p","note",
+        "予約受付機能は現在準備中です。"
+      )
+    );
+
+  }catch(error){
+
+    if(version!==detailVersion)return;
+
+    content.textContent=error.message;
+
+  }
+
+}
+
+$("closeDetail").onclick=()=>{
+
+  detailVersion++;
+
+  $("detailDialog").close();
+
+};
+
+$("searchForm").onsubmit=event=>{
+
+  event.preventDefault();
+
+  loadLessons();
+
+};
+
+document.querySelectorAll(".category")
+.forEach(button=>{
+
+  button.onclick=()=>{
+
+    category=button.dataset.category;
+
+    document.querySelectorAll(".category")
+    .forEach(item=>{
+
+      item.classList.toggle(
+        "active",item===button
+      );
+
+    });
+
+    loadLessons();
+
+  };
+
+});
+
+loadLessons();
+
+</script>
+
+</body>
+</html>
