@@ -2173,6 +2173,260 @@ if (
   });
 
 }
+      // 講師プロフィール取得・編集
+if (
+  path === "/api/instructor/profile" &&
+  (method === "GET" || method === "POST")
+) {
+
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return json({
+      error: "ログインしてください"
+    }, 401);
+  }
+
+  const instructor = await env.DB.prepare(`
+    SELECT
+      id,
+      display_name,
+      profile,
+      qualification,
+      photo_url,
+      specialties
+    FROM instructors
+    WHERE user_id = ?
+    AND approved = 1
+  `).bind(user.id).first();
+
+  if (!instructor) {
+    return json({
+      error: "承認済みの講師専用です"
+    }, 403);
+  }
+
+  if (method === "GET") {
+
+    return json({
+      success: true,
+      instructor
+    });
+
+  }
+
+  if (
+    request.headers.get("Origin") !== url.origin
+  ) {
+    return json({
+      error: "不正なリクエストです"
+    }, 403);
+  }
+
+  let data;
+
+  try {
+    data = await request.json();
+  } catch {
+    return json({
+      error: "入力内容が正しくありません"
+    }, 400);
+  }
+
+  const displayName = String(
+    data?.display_name || ""
+  ).trim();
+
+  const profile = String(
+    data?.profile || ""
+  ).trim();
+
+  const qualification = String(
+    data?.qualification || ""
+  ).trim();
+
+  const specialties = String(
+    data?.specialties || ""
+  ).trim();
+
+  const photoUrl = String(
+    data?.photo_url || ""
+  ).trim();
+
+  if (
+    !displayName ||
+    displayName.length > 80 ||
+    profile.length > 3000 ||
+    qualification.length > 1000 ||
+    specialties.length > 500 ||
+    photoUrl.length > 2000
+  ) {
+
+    return json({
+      error: "入力内容または文字数を確認してください"
+    }, 400);
+
+  }
+
+  if (photoUrl) {
+
+    try {
+
+      const photo = new URL(photoUrl);
+
+      if (
+        photo.protocol !== "https:" ||
+        photo.username ||
+        photo.password
+      ) {
+        throw new Error();
+      }
+
+    } catch {
+
+      return json({
+        error: "写真はHTTPSの画像URLを入力してください"
+      }, 400);
+
+    }
+
+  }
+
+  const result = await env.DB.prepare(`
+    UPDATE instructors
+    SET
+      display_name = ?,
+      profile = ?,
+      qualification = ?,
+      specialties = ?,
+      photo_url = ?
+    WHERE id = ?
+    AND user_id = ?
+    AND approved = 1
+  `).bind(
+    displayName,
+    profile,
+    qualification,
+    specialties,
+    photoUrl,
+    instructor.id,
+    user.id
+  ).run();
+
+  if (!result.meta.changes) {
+    return json({
+      error: "プロフィールを更新できませんでした"
+    }, 409);
+  }
+
+  return json({
+    success: true,
+    message: "プロフィールを保存しました"
+  });
+
+}
+
+
+// お客様向け講師一覧
+if (
+  path === "/api/instructors" &&
+  method === "GET"
+) {
+
+  const result = await env.DB.prepare(`
+    SELECT
+      i.id,
+      i.display_name,
+      i.profile,
+      i.qualification,
+      i.specialties,
+      i.photo_url,
+
+      (
+        SELECT COUNT(*)
+        FROM lessons l
+        WHERE l.instructor_id = i.id
+        AND l.active = 1
+      ) AS lesson_count
+
+    FROM instructors i
+    WHERE i.approved = 1
+    ORDER BY i.id DESC
+    LIMIT 100
+  `).all();
+
+  return json({
+    success: true,
+    instructors: result.results
+  });
+
+}
+
+
+// お客様向け講師詳細
+if (
+  path === "/api/instructor-detail" &&
+  method === "GET"
+) {
+
+  const instructorId = Number(
+    url.searchParams.get("id")
+  );
+
+  if (
+    !Number.isSafeInteger(instructorId) ||
+    instructorId < 1
+  ) {
+
+    return json({
+      error: "講師番号が正しくありません"
+    }, 400);
+
+  }
+
+  const instructor = await env.DB.prepare(`
+    SELECT
+      id,
+      display_name,
+      profile,
+      qualification,
+      specialties,
+      photo_url
+    FROM instructors
+    WHERE id = ?
+    AND approved = 1
+  `).bind(instructorId).first();
+
+  if (!instructor) {
+
+    return json({
+      error: "講師が見つかりません"
+    }, 404);
+
+  }
+
+  const lessons = await env.DB.prepare(`
+    SELECT
+      id,
+      title,
+      description,
+      lesson_type,
+      duration,
+      price,
+      is_trial
+    FROM lessons
+    WHERE instructor_id = ?
+    AND active = 1
+    ORDER BY id DESC
+  `).bind(instructorId).all();
+
+  return json({
+    success: true,
+    instructor,
+    lessons: lessons.results
+  });
+
+}
       // ログアウト
       if (path === "/api/logout" &&
           method === "POST") {
