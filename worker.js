@@ -565,7 +565,128 @@ if (
     name: instructor.display_name || user.name,
     approved: true
   });
-}    
+}    // 講師専用レッスン管理
+if (path === "/api/instructor/lessons") {
+
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return json({
+      error: "ログインしてください"
+    }, 401);
+  }
+
+  const instructor = await env.DB.prepare(`
+    SELECT id FROM instructors
+    WHERE user_id = ?
+    AND approved = 1
+  `).bind(user.id).first();
+
+  if (!instructor) {
+    return json({
+      error: "承認済みの講師のみ利用できます"
+    }, 403);
+  }
+
+  // 自分のレッスン一覧
+  if (method === "GET") {
+
+    const result = await env.DB.prepare(`
+      SELECT lessons.*
+      FROM lessons
+      WHERE instructor_id = ?
+      ORDER BY id DESC
+    `).bind(instructor.id).all();
+
+    return json({
+      success: true,
+      lessons: result.results
+    });
+  }
+
+  // 新しいレッスンの登録
+  if (method === "POST") {
+
+    if (request.headers.get("Origin") !== url.origin) {
+      return json({
+        error: "不正なリクエストです"
+      }, 403);
+    }
+
+    let data;
+
+    try {
+      data = await request.json();
+    } catch {
+      return json({
+        error: "入力内容が正しくありません"
+      }, 400);
+    }
+
+    const title = String(data?.title || "").trim();
+    const description = String(data?.description || "").trim();
+    const lessonType = String(data?.lesson_type || "");
+    const duration = Number(data?.duration);
+    const isTrial = data?.is_trial === true ? 1 : 0;
+    const price = isTrial ? 0 : Number(data?.price);
+
+    const types = [
+      "personal",
+      "group",
+      "diet",
+      "monthly"
+    ];
+
+    if (
+      !title ||
+      title.length > 100 ||
+      description.length > 3000 ||
+      !types.includes(lessonType) ||
+      !Number.isInteger(duration) ||
+      duration < 10 ||
+      duration > 180 ||
+      !Number.isInteger(price) ||
+      price < 0 ||
+      price > 1000000
+    ) {
+      return json({
+        error: "入力内容をご確認ください"
+      }, 400);
+    }
+
+    const result = await env.DB.prepare(`
+      INSERT INTO lessons (
+        instructor_id,
+        title,
+        description,
+        lesson_type,
+        duration,
+        price,
+        is_trial,
+        active
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, 0)
+    `).bind(
+      instructor.id,
+      title,
+      description,
+      lessonType,
+      duration,
+      price,
+      isTrial
+    ).run();
+
+    return json({
+      success: true,
+      message: "レッスンを登録しました",
+      lesson_id: result.meta.last_row_id
+    }, 201);
+  }
+
+  return json({
+    error: "対応していない操作です"
+  }, 405);
+}
       // ログアウト
       if (path === "/api/logout" &&
           method === "POST") {
