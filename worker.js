@@ -2014,6 +2014,165 @@ if (
   });
 
 }
+      // 通知一覧・未読件数の取得
+if (
+  path === "/api/notifications" &&
+  method === "GET"
+) {
+
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return json({
+      error: "ログインしてください"
+    }, 401);
+  }
+
+  const result = await env.DB.prepare(`
+    SELECT
+      id,
+      booking_id,
+      type,
+      title,
+      message,
+      is_read,
+      created_at
+    FROM notifications
+    WHERE user_id = ?
+    ORDER BY id DESC
+    LIMIT 100
+  `).bind(user.id).all();
+
+  const unread = await env.DB.prepare(`
+    SELECT COUNT(*) AS count
+    FROM notifications
+    WHERE user_id = ?
+    AND is_read = 0
+  `).bind(user.id).first();
+
+  return json({
+    success: true,
+    notifications: result.results,
+    unread_count: Number(unread?.count || 0)
+  });
+
+}
+
+
+// 通知を個別に既読にする
+if (
+  path === "/api/notifications/read" &&
+  method === "POST"
+) {
+
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return json({
+      error: "ログインしてください"
+    }, 401);
+  }
+
+  if (
+    request.headers.get("Origin") !== url.origin
+  ) {
+    return json({
+      error: "不正なリクエストです"
+    }, 403);
+  }
+
+  let data;
+
+  try {
+
+    data = await request.json();
+
+  } catch {
+
+    return json({
+      error: "入力内容が正しくありません"
+    }, 400);
+
+  }
+
+  const notificationId = Number(
+    data?.notification_id
+  );
+
+  if (
+    !Number.isSafeInteger(notificationId) ||
+    notificationId < 1
+  ) {
+
+    return json({
+      error: "通知番号が正しくありません"
+    }, 400);
+
+  }
+
+  const result = await env.DB.prepare(`
+    UPDATE notifications
+    SET is_read = 1
+    WHERE id = ?
+    AND user_id = ?
+  `).bind(
+    notificationId,
+    user.id
+  ).run();
+
+  if (!result.meta.changes) {
+
+    return json({
+      error: "通知が見つかりません"
+    }, 404);
+
+  }
+
+  return json({
+    success: true,
+    message: "既読にしました"
+  });
+
+}
+
+
+// すべての通知を既読にする
+if (
+  path === "/api/notifications/read-all" &&
+  method === "POST"
+) {
+
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return json({
+      error: "ログインしてください"
+    }, 401);
+  }
+
+  if (
+    request.headers.get("Origin") !== url.origin
+  ) {
+
+    return json({
+      error: "不正なリクエストです"
+    }, 403);
+
+  }
+
+  await env.DB.prepare(`
+    UPDATE notifications
+    SET is_read = 1
+    WHERE user_id = ?
+    AND is_read = 0
+  `).bind(user.id).run();
+
+  return json({
+    success: true,
+    message: "すべて既読にしました"
+  });
+
+}
       // ログアウト
       if (path === "/api/logout" &&
           method === "POST") {
