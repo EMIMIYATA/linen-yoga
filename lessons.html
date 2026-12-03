@@ -944,12 +944,18 @@ async function openDetail(id){
 
     }
 
-    content.append(
-      element(
-        "p","note",
-        "予約受付機能は現在準備中です。"
-      )
-    );
+    const reserveLink=element(
+  "a","primary",
+  Number(lesson.is_trial)===1
+    ? "無料体験を予約する"
+    : "開催日時・料金を確認する"
+);
+
+reserveLink.href=
+  "./booking.html?id="+
+  encodeURIComponent(lesson.id);
+
+content.append(reserveLink);
 
   }catch(error){
 
