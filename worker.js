@@ -1252,6 +1252,333 @@ if (
   });
 
 }
+     // お客様の予約受付
+if (
+  path === "/api/bookings" &&
+  method === "POST"
+) {
+
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return json({
+      error: "ログインしてください"
+    }, 401);
+  }
+
+  if (user.role !== "customer") {
+    return json({
+      error: "お客様アカウントで予約してください"
+    }, 403);
+  }
+
+  if (request.headers.get("Origin") !== url.origin) {
+    return json({
+      error: "不正なリクエストです"
+    }, 403);
+  }
+
+  let body;
+
+  try {
+    body = await request.json();
+  } catch {
+    return json({
+      error: "予約情報が正しくありません"
+    }, 400);
+  }
+
+  const scheduleId = Number(body?.schedule_id);
+
+  if (
+    !Number.isInteger(scheduleId) ||
+    scheduleId < 1
+  ) {
+    return json({
+      error: "開催日時を選択してください"
+    }, 400);
+  }
+
+  const schedule = await env.DB.prepare(`
+    SELECT
+      s.id,
+      s.start_at,
+      s.capacity,
+      s.status,
+      l.title,
+      l.price,
+      l.is_trial,
+      l.lesson_type,
+      l.active,
+      i.approved
+    FROM schedules s
+    JOIN lessons l ON l.id = s.lesson_id
+    JOIN instructors i ON i.id = l.instructor_id
+    WHERE s.id = ?
+  `).bind(scheduleId).first();
+
+  if (
+    !schedule ||
+    schedule.active !== 1 ||
+    schedule.approved !== 1 ||
+    schedule.status !== "available" ||
+    new Date(schedule.start_at).getTime() <= Date.now()
+  ) {
+    return json({
+      error: "現在予約できないレッスンです"
+    }, 400);
+  }
+
+  if (
+    schedule.price !== 0 ||
+    schedule.is_trial !== 1 ||
+    schedule.lesson_type === "monthly"
+  ) {
+    return json({
+      error: "有料・月額レッスンの予約は準備中です"
+    }, 400);
+  }
+
+  const result = await env.DB.prepare(`
+    INSERT INTO bookings (
+      user_id,
+      schedule_id,
+      status
+    )
+    SELECT ?, s.id, 'confirmed'
+    FROM schedules s
+    JOIN lessons l ON l.id = s.lesson_id
+    JOIN instructors i ON i.id = l.instructor_id
+    WHERE s.id = ?
+    AND s.status = 'available'
+    AND l.active = 1
+    AND i.approved = 1
+    AND l.price = 0
+    AND l.is_trial = 1
+    AND l.lesson_type <> 'monthly'
+    AND julianday(s.start_at) > julianday('now')
+
+    AND (
+      SELECT COUNT(*)
+      FROM bookings b
+      WHERE b.schedule_id = s.id
+      AND b.status = 'confirmed'
+    ) < s.capacity
+
+    AND NOT EXISTS (
+      SELECT 1
+      FROM bookings b
+      JOIN schedules bs
+        ON bs.id = b.schedule_id
+      JOIN lessons bl
+        ON bl.id = bs.lesson_id
+      WHERE b.user_id = ?
+      AND b.status = 'confirmed'
+      AND (
+        b.schedule_id = s.id
+        OR (
+          julianday(bs.start_at) <
+          julianday(s.start_at)
+          + l.duration / 1440.0
+
+          AND julianday(bs.start_at)
+          + bl.duration / 1440.0
+          > julianday(s.start_at)
+        )
+      )
+    )
+  `).bind(
+    user.id,
+    scheduleId,
+    user.id
+  ).run();
+
+  if (!result.meta.changes) {
+    return json({
+      error: "満席、重複予約、または受付終了のため予約できません"
+    }, 409);
+  }
+
+  return json({
+    success: true,
+    booking_id: result.meta.last_row_id,
+    message: "予約が完了しました"
+  }, 201);
+
+}
+
+
+// お客様の予約一覧
+if (
+  path === "/api/bookings" &&
+  method === "GET"
+) {
+
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return json({
+      error: "ログインしてください"
+    }, 401);
+  }
+
+  const result = await env.DB.prepare(`
+    SELECT
+      b.id,
+      b.status,
+      b.created_at,
+      s.start_at,
+      s.id AS schedule_id,
+      l.title,
+      l.duration,
+      l.lesson_type,
+      l.price,
+      l.is_trial,
+      i.display_name AS instructor_name
+    FROM bookings b
+    JOIN schedules s
+      ON s.id = b.schedule_id
+    JOIN lessons l
+      ON l.id = s.lesson_id
+    JOIN instructors i
+      ON i.id = l.instructor_id
+    WHERE b.user_id = ?
+    ORDER BY s.start_at DESC
+  `).bind(user.id).all();
+
+  return json({
+    success: true,
+    bookings: result.results
+  });
+
+}
+
+
+// 無料体験の予約キャンセル
+if (
+  path === "/api/bookings/cancel" &&
+  method === "POST"
+) {
+
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return json({
+      error: "ログインしてください"
+    }, 401);
+  }
+
+  if (request.headers.get("Origin") !== url.origin) {
+    return json({
+      error: "不正なリクエストです"
+    }, 403);
+  }
+
+  let body;
+
+  try {
+    body = await request.json();
+  } catch {
+    return json({
+      error: "予約情報が正しくありません"
+    }, 400);
+  }
+
+  const bookingId = Number(body?.booking_id);
+
+  if (
+    !Number.isInteger(bookingId) ||
+    bookingId < 1
+  ) {
+    return json({
+      error: "予約番号が正しくありません"
+    }, 400);
+  }
+
+  const result = await env.DB.prepare(`
+    UPDATE bookings
+    SET status = 'cancelled'
+    WHERE id = ?
+    AND user_id = ?
+    AND status = 'confirmed'
+    AND schedule_id IN (
+      SELECT s.id
+      FROM schedules s
+      JOIN lessons l ON l.id = s.lesson_id
+      WHERE julianday(s.start_at) > julianday('now')
+      AND l.price = 0
+      AND l.is_trial = 1
+    )
+  `).bind(
+    bookingId,
+    user.id
+  ).run();
+
+  if (!result.meta.changes) {
+    return json({
+      error: "キャンセルできない予約です"
+    }, 400);
+  }
+
+  return json({
+    success: true,
+    message: "予約をキャンセルしました"
+  });
+
+}
+
+
+// 開催日時ごとの残席数
+if (
+  path === "/api/availability" &&
+  method === "GET"
+) {
+
+  const lessonId = Number(
+    url.searchParams.get("lesson_id")
+  );
+
+  if (
+    !Number.isInteger(lessonId) ||
+    lessonId < 1
+  ) {
+    return json({
+      error: "レッスンを選択してください"
+    }, 400);
+  }
+
+  const result = await env.DB.prepare(`
+    SELECT
+      s.id,
+      s.start_at,
+      s.capacity,
+      COUNT(b.id) AS booked,
+      MAX(
+        0,
+        s.capacity - COUNT(b.id)
+      ) AS remaining
+    FROM schedules s
+    JOIN lessons l ON l.id = s.lesson_id
+    JOIN instructors i ON i.id = l.instructor_id
+    LEFT JOIN bookings b
+      ON b.schedule_id = s.id
+      AND b.status = 'confirmed'
+    WHERE s.lesson_id = ?
+    AND s.status = 'available'
+    AND l.active = 1
+    AND i.approved = 1
+    AND julianday(s.start_at) > julianday('now')
+    GROUP BY s.id
+    ORDER BY s.start_at ASC
+    LIMIT 100
+  `).bind(lessonId).all();
+
+  return json({
+    success: true,
+    schedules: result.results
+  });
+
+}
       // ログアウト
       if (path === "/api/logout" &&
           method === "POST") {
