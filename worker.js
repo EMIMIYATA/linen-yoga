@@ -534,7 +534,38 @@ if (
   return json({
     error: "対応していない操作です。"
   }, 405);
-}
+}// 講師専用マイページ
+if (
+  path === "/api/instructor/dashboard" &&
+  method === "GET"
+) {
+  const user = await currentUser(request, env);
+
+  if (!user) {
+    return json({
+      error: "ログインしてください"
+    }, 401);
+  }
+
+  const instructor = await env.DB.prepare(`
+    SELECT *
+    FROM instructors
+    WHERE user_id = ?
+    AND approved = 1
+  `).bind(user.id).first();
+
+  if (!instructor) {
+    return json({
+      error: "承認済みの講師のみ利用できます"
+    }, 403);
+  }
+
+  return json({
+    success: true,
+    name: instructor.display_name || user.name,
+    approved: true
+  });
+}    
       // ログアウト
       if (path === "/api/logout" &&
           method === "POST") {
