@@ -194,7 +194,125 @@ export default {
           "Set-Cookie": cookie
         });
       }
+// パスワード再設定メール
+if (path === "/api/password/forgot" && method === "POST") {
+  if (request.headers.get("Origin") !== url.origin) {
+    return json({ error: "許可されていない操作です" }, 403);
+  }
 
+  const data = await request.json();
+  const email = String(data.email || "").trim().toLowerCase();
+
+  const message = "登録済みの場合、再設定メールが送信されます。";
+
+  if (!email || email.length > 254) {
+    return json({ success: true, message });
+  }
+
+  const user = await env.DB.prepare(
+    "SELECT id, email FROM users WHERE email = ?"
+  ).bind(email).first();
+
+  if (user) {
+    const token = hex(crypto.getRandomValues(new Uint8Array(32)));
+    const tokenHash = await digest(token);
+    const expires = new Date(Date.now() + 1800000).toISOString();
+
+    const result = await env.DB.prepare(`
+      INSERT INTO password_resets
+      (token_hash, user_id, expires_at)
+      SELECT ?, ?, ?
+      WHERE NOT EXISTS (
+        SELECT 1 FROM password_resets
+        WHERE user_id = ?
+        AND created_at > datetime('now', '-5 minutes')
+      )
+    `).bind(tokenHash, user.id, expires, user.id).run();
+
+    if (result.meta.changes > 0) {
+      const link = "https://linen-yoga.emikurekura.workers.dev/reset-password.html#" + token;
+
+      try {
+        await sendEmail(
+          env,
+          user.email,
+          "linen｜パスワード再設定",
+          `<h2>linen</h2>
+          <p>パスワード再設定のお申し込みを受け付けました。</p>
+          <p><a href="${link}">パスワードを再設定する</a></p>
+          <p>有効期限は30分です。</p>
+          <p>お心当たりがない場合は、このメールを破棄してください。</p>`
+        );
+      } catch {
+        console.error("Password reset email failed");
+      }
+    }
+  }
+
+  return json({ success: true, message });
+}
+
+// 新しいパスワードの登録
+if (path === "/api/password/reset" && method === "POST") {
+  if (request.headers.get("Origin") !== url.origin) {
+    return json({ error: "許可されていない操作です" }, 403);
+  }
+
+  const data = await request.json();
+  const token = String(data.token || "");
+  const password = String(data.password || "");
+
+  if (password.length < 12 || password.length > 128) {
+    return json({
+      error: "パスワードは12〜128文字で入力してください"
+    }, 400);
+  }
+
+  if (!/^[a-f0-9]{64}$/.test(token)) {
+    return json({ error: "無効な再設定リンクです" }, 400);
+  }
+
+  const tokenHash = await digest(token);
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+  const hash = await hashPassword(password, salt);
+  const now = new Date().toISOString();
+
+  const validToken = `
+    SELECT user_id FROM password_resets
+    WHERE token_hash = ?
+    AND used_at IS NULL
+    AND expires_at > ?
+  `;
+
+  const results = await env.DB.batch([
+    env.DB.prepare(`
+      UPDATE users SET password_hash = ?
+      WHERE id IN (${validToken})
+    `).bind(salt + ":" + hash, tokenHash, now),
+
+    env.DB.prepare(`
+      DELETE FROM sessions
+      WHERE user_id IN (${validToken})
+    `).bind(tokenHash, now),
+
+    env.DB.prepare(`
+      UPDATE password_resets SET used_at = ?
+      WHERE used_at IS NULL
+      AND user_id IN (${validToken})
+    `).bind(now, tokenHash, now)
+  ]);
+
+  if (!results[0].meta.changes) {
+    return json({
+      error: "リンクが無効、または有効期限切れです"
+    }, 400);
+  }
+
+  return json({
+    success: true,
+    message: "パスワードを変更しました"
+  });
+}
       // ログイン
       if (path === "/api/login" &&
           method === "POST") {
