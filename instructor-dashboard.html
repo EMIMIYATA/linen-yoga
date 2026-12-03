@@ -460,5 +460,247 @@ initialize();
 })();
 
 </script>
+ <style>
+
+.linen-notification-bell{
+  position:fixed;
+  top:calc(18px + env(safe-area-inset-top));
+  right:20px;
+  z-index:100;
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  background:#faf9f5;
+  border:1px solid #deddd5;
+  color:#727b65;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+  box-shadow:0 3px 12px rgba(0,0,0,.06);
+}
+
+.linen-notification-badge{
+  position:absolute;
+  top:-5px;
+  right:-5px;
+  min-width:20px;
+  height:20px;
+  padding:0 5px;
+  border-radius:20px;
+  background:#a97d73;
+  color:white;
+  font-size:11px;
+  line-height:20px;
+  text-align:center;
+}
+
+.linen-notification-badge[hidden]{
+  display:none;
+}
+
+.linen-notification-menu{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:18px;
+  margin:14px 0;
+  background:#faf9f5;
+  border:1px solid #deddd5;
+  border-radius:14px;
+  color:#625e50;
+  text-decoration:none;
+}
+
+.linen-notification-label{
+  display:flex;
+  flex-direction:column;
+}
+
+.linen-notification-label small{
+  color:#969e89;
+  font-size:10px;
+  letter-spacing:2px;
+}
+
+.linen-notification-number{
+  color:#879177;
+  font-size:12px;
+}
+
+</style>
+
+<a href="./notifications.html"
+  class="linen-notification-bell"
+  aria-label="お知らせ">
+
+  <svg width="23" height="23"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round">
+
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+
+    <path d="M10 21h4"/>
+
+  </svg>
+
+  <span
+    id="linenNotificationBadge"
+    class="linen-notification-badge"
+    hidden>
+  </span>
+
+</a>
+
+<script>
+
+(function(){
+
+  const badge=document.getElementById(
+    "linenNotificationBadge"
+  );
+
+  const bell=document.querySelector(
+    ".linen-notification-bell"
+  );
+
+  const menu=document.createElement("a");
+
+  menu.href="./notifications.html";
+
+  menu.className="linen-notification-menu";
+
+  menu.innerHTML=`
+    <span class="linen-notification-label">
+      <small>NOTIFICATIONS</small>
+      <span>お知らせ</span>
+    </span>
+    <span class="linen-notification-number"
+      id="linenNotificationNumber">
+      確認する ›
+    </span>
+  `;
+
+  const firstMenu=document.querySelector(".menu");
+
+  if(firstMenu){
+
+    firstMenu.before(menu);
+
+  }else{
+
+    const main=document.querySelector("main");
+
+    if(main){
+
+      main.append(menu);
+
+    }
+
+  }
+
+  async function updateNotifications(){
+
+    try{
+
+      const response=await fetch(
+        "/api/notifications",
+        {
+          credentials:"same-origin",
+          cache:"no-store"
+        }
+      );
+
+      if(!response.ok){
+
+        throw new Error("通知取得失敗");
+
+      }
+
+      const data=await response.json();
+
+      const count=Number(
+        data.unread_count||0
+      );
+
+      badge.hidden=count===0;
+
+      badge.textContent=
+        count>99?"99+":String(count);
+
+      bell.setAttribute(
+        "aria-label",
+        "お知らせ 未読"+count+"件"
+      );
+
+      const number=document.getElementById(
+        "linenNotificationNumber"
+      );
+
+      if(number){
+
+        number.textContent=
+          count>0
+          ?"未読 "+count+"件 ›"
+          :"確認する ›";
+
+      }
+
+    }catch(error){
+
+      badge.hidden=true;
+
+      bell.setAttribute(
+        "aria-label",
+        "お知らせ"
+      );
+
+      const number=document.getElementById(
+        "linenNotificationNumber"
+      );
+
+      if(number){
+
+        number.textContent="確認する ›";
+
+      }
+
+    }
+
+  }
+
+  updateNotifications();
+
+  setInterval(
+    updateNotifications,
+    30000
+  );
+
+  window.addEventListener(
+    "pageshow",
+    updateNotifications
+  );
+
+  document.addEventListener(
+    "visibilitychange",
+    function(){
+
+      if(!document.hidden){
+
+        updateNotifications();
+
+      }
+
+    }
+  );
+
+})();
+
+</script>
  </body>
 </html>
