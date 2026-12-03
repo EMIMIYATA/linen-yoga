@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+
+<title>お知らせ | linen YOGA & DIET</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+
+*{box-sizing:border-box}
+
+:root{
+  --bg:#eeece5;
+  --paper:#faf9f5;
+  --ink:#5e5e52;
+  --green:#969e89;
+  --muted:#89897d;
+  --line:#deddd5;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:14px/1.9 'Noto Sans JP',sans-serif;
+}
+
+header{
+  background:var(--paper);
+  padding:24px;
+  text-align:center;
+  border-bottom:1px solid var(--line);
+}
+
+.logo{
+  font:38px Georgia,serif;
+  letter-spacing:5px;
+}
+
+.logo-sub{
+  font-size:10px;
+  letter-spacing:3px;
+}
+
+main{
+  max-width:650px;
+  margin:auto;
+  padding:25px 20px 50px;
+}
+
+.hero{
+  min-height:200px;
+  border-radius:22px;
+  padding:25px;
+  display:flex;
+  align-items:flex-end;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(250,249,245,.9),
+      rgba(250,249,245,.1)
+    ),
+    url('./hero.jpg') center/cover;
+}
+
+.hero h1{
+  font:normal 35px Georgia,serif;
+  margin:5px 0;
+}
+
+.hero p{
+  font-family:'Shippori Mincho',serif;
+  margin:5px 0;
+}
+
+.english{
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--muted);
+}
+
+.summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:24px 0 15px;
+}
+
+.unread-count{
+  color:#727b65;
+  font-size:15px;
+}
+
+.text-button{
+  border:0;
+  background:transparent;
+  color:#727b65;
+  font:12px 'Noto Sans JP',sans-serif;
+  cursor:pointer;
+  text-decoration:underline;
+}
+
+.tabs{
+  display:flex;
+  gap:10px;
+  margin:20px 0;
+}
+
+.tab{
+  flex:1;
+  border:1px solid var(--line);
+  border-radius:30px;
+  padding:12px;
+  background:var(--paper);
+  color:var(--ink);
+  font:inherit;
+  cursor:pointer;
+}
+
+.tab.active{
+  background:var(--green);
+  border-color:var(--green);
+  color:white;
+}
+
+.card{
+  position:relative;
+  background:var(--paper);
+  border-radius:20px;
+  padding:22px;
+  margin-bottom:16px;
+  border:1px solid transparent;
+}
+
+.card.unread{
+  border-color:#b7bfaa;
+}
+
+.top-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.notification-icon{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:#e6e9dd;
+  color:#727b65;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+  flex-shrink:0;
+}
+
+.notification-icon.cancelled{
+  background:#eee4e1;
+  color:#997b73;
+}
+
+.badge{
+  margin-left:auto;
+  border-radius:20px;
+  background:#969e89;
+  color:white;
+  font-size:10px;
+  padding:3px 10px;
+  white-space:nowrap;
+}
+
+.notification-title{
+  font-family:'Shippori Mincho',serif;
+  font-size:20px;
+  font-weight:600;
+  margin:15px 0 8px;
+  overflow-wrap:anywhere;
+}
+
+.notification-message{
+  font-size:13px;
+  color:var(--ink);
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+
+.divider{
+  height:1px;
+  background:var(--line);
+  margin:18px 0 12px;
+}
+
+.bottom-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.date{
+  font-size:11px;
+  color:var(--muted);
+}
+
+.primary{
+  display:block;
+  width:100%;
+  border:0;
+  border-radius:12px;
+  background:#879177;
+  color:white;
+  padding:15px;
+  text-align:center;
+  text-decoration:none;
+  font:inherit;
+  margin-top:15px;
+  cursor:pointer;
+}
+
+.secondary{
+  display:block;
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:transparent;
+  color:var(--ink);
+  padding:13px;
+  text-align:center;
+  text-decoration:none;
+  font:inherit;
+  margin-top:12px;
+  cursor:pointer;
+}
+
+button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+
+.empty{
+  background:var(--paper);
+  border-radius:20px;
+  padding:40px 20px;
+  text-align:center;
+  color:var(--muted);
+}
+
+.message{
+  font-size:13px;
+  color:#727b65;
+  margin:12px 0;
+}
+
+.error{
+  color:#9b5550;
+}
+
+.note{
+  font-size:11px;
+  color:var(--muted);
+  text-align:center;
+  margin:15px 0;
+}
+
+footer{
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+  font:italic 18px Georgia,serif;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+  <div class="logo">linen</div>
+
+  <div class="logo-sub">
+    INSTRUCTOR'S ROOM
+  </div>
+
+</header>
+
+<main>
+
+<section class="hero">
+
+  <div>
+
+    <div class="english">
+      YOUR NOTIFICATIONS
+    </div>
+
+    <h1>Notifications.</h1>
+
+    <p>あなたへのお知らせ</p>
+
+  </div>
+
+</section>
+
+<div class="summary">
+
+  <div class="unread-count"
+    id="unreadCount">
+    未読のお知らせ ― 件
+  </div>
+
+  <button type="button"
+    class="text-button"
+    id="readAllButton"
+    disabled>
+    すべて既読にする
+  </button>
+
+</div>
+
+<div class="tabs">
+
+  <button type="button"
+    class="tab active"
+    id="allTab">
+    すべて
+  </button>
+
+  <button type="button"
+    class="tab"
+    id="unreadTab">
+    未読のみ
+  </button>
+
+</div>
+
+<div id="message"
+  class="message"
+  role="status"></div>
+
+<div id="notificationList">
+  お知らせを読み込んでいます…
+</div>
+
+<p class="note">
+  最新100件のお知らせを表示します。
+</p>
+
+<button type="button"
+  class="secondary"
+  id="refreshButton">
+  お知らせを更新する
+</button>
+
+<a class="primary"
+  href="./instructor-bookings.html">
+  予約・生徒管理へ
+</a>
+
+<a class="secondary"
+  href="./instructor-dashboard.html">
+  講師マイページへ戻る
+</a>
+
+</main>
+
+<footer>
+  Make time for yourself.
+</footer>
+
+<script>
+
+"use strict";
+
+const $=id=>document.getElementById(id);
+
+let notifications=[];
+let unreadCount=0;
+let mode="all";
+let busy=false;
+let loaded=false;
+
+function element(tag,className,text){
+
+  const node=document.createElement(tag);
+
+  if(className){
+    node.className=className;
+  }
+
+  if(text!==undefined){
+    node.textContent=text;
+  }
+
+  return node;
+
+}
+
+async function api(path,options={}){
+
+  const response=await fetch(
+    "/api/notifications"+path,{
+      credentials:"same-origin",
+      cache:"no-store",
+      ...options
+    }
+  );
+
+  const data=await response.json();
+
+  if(!response.ok){
+
+    const error=new Error(
+      data.error||"通信に失敗しました"
+    );
+
+    error.status=response.status;
+
+    throw error;
+
+  }
+
+  return data;
+
+}
+
+function formatDate(value){
+
+  if(!value)return "";
+
+  let dateText=String(value);
+
+  if(
+    /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/
+      .test(dateText)
+  ){
+
+    dateText=dateText.replace(" ","T")+"Z";
+
+  }
+
+  const date=new Date(dateText);
+
+  if(Number.isNaN(date.getTime())){
+    return "";
+  }
+
+  return new Intl.DateTimeFormat("ja-JP",{
+
+    timeZone:"Asia/Tokyo",
+    year:"numeric",
+    month:"long",
+    day:"numeric",
+    hour:"2-digit",
+    minute:"2-digit",
+    hourCycle:"h23"
+
+  }).format(date);
+
+}
+
+function showMessage(text,error=false){
+
+  $("message").textContent=text;
+
+  $("message").className=
+    error?"message error":"message";
+
+}
+
+function makeCard(notification){
+
+  const unread=
+    Number(notification.is_read)===0;
+
+  const cancelled=
+    notification.type==="cancelled_booking";
+
+  const card=element(
+    "article",
+    unread?"card unread":"card"
+  );
+
+  const top=element("div","top-row");
+
+  const icon=element(
+    "div",
+    cancelled
+      ?"notification-icon cancelled"
+      :"notification-icon",
+    cancelled?"×":"✓"
+  );
+
+  const category=element(
+    "span","english",
+    cancelled
+      ?"RESERVATION CANCELLED"
+      :notification.type==="new_booking"
+        ?"NEW RESERVATION"
+        :"INFORMATION"
+  );
+
+  top.append(icon,category);
+
+  if(unread){
+
+    top.append(
+      element("span","badge","新着")
+    );
+
+  }
+
+  card.append(
+
+    top,
+
+    element(
+      "h2",
+      "notification-title",
+      notification.title
+    ),
+
+    element(
+      "p",
+      "notification-message",
+      notification.message
+    ),
+
+    element("div","divider")
+
+  );
+
+  const bottom=element(
+    "div","bottom-row"
+  );
+
+  bottom.append(
+
+    element(
+      "span",
+      "date",
+      formatDate(notification.created_at)
+    )
+
+  );
+
+  if(unread){
+
+    const readButton=element(
+      "button",
+      "text-button",
+      "既読にする"
+    );
+
+    readButton.type="button";
+
+    readButton.disabled=busy;
+
+    readButton.onclick=()=>{
+      markRead(notification.id);
+    };
+
+    bottom.append(readButton);
+
+  }else{
+
+    bottom.append(
+      element("span","date","既読")
+    );
+
+  }
+
+  card.append(bottom);
+
+  return card;
+
+}
+
+function render(){
+
+  if(!loaded)return;
+
+  $("unreadCount").textContent=
+    "未読のお知らせ "+unreadCount+" 件";
+
+  $("readAllButton").disabled=
+    busy||unreadCount===0;
+
+  $("allTab").classList.toggle(
+    "active",mode==="all"
+  );
+
+  $("unreadTab").classList.toggle(
+    "active",mode==="unread"
+  );
+
+  const list=$("notificationList");
+
+  list.replaceChildren();
+
+  const items=notifications.filter(n=>
+    mode==="all"||
+    Number(n.is_read)===0
+  );
+
+  if(!items.length){
+
+    list.append(
+
+      element(
+        "div","empty",
+        mode==="unread"
+          ?unreadCount>0
+            ?"最新100件に未読通知はありません。"
+            :"未読のお知らせはありません。"
+          :"現在、お知らせはありません。"
+      )
+
+    );
+
+    return;
+
+  }
+
+  for(const notification of items){
+
+    list.append(
+      makeCard(notification)
+    );
+
+  }
+
+}
+
+async function loadNotifications(){
+
+  loaded=false;
+
+  $("readAllButton").disabled=true;
+
+  try{
+
+    const result=await api("");
+
+    notifications=result.notifications||[];
+
+    unreadCount=Number(
+      result.unread_count||0
+    );
+
+    loaded=true;
+
+    render();
+
+  }catch(error){
+
+    $("unreadCount").textContent=
+      "未読のお知らせ ― 件";
+
+    const list=$("notificationList");
+
+    list.replaceChildren();
+
+    const empty=element(
+      "div","empty",error.message
+    );
+
+    if(error.status===401){
+
+      const link=element(
+        "a","primary","ログインする"
+      );
+
+      link.href="./app.html";
+
+      empty.append(link);
+
+    }
+
+    list.append(empty);
+
+  }
+
+}
+
+function setBusy(value){
+
+  busy=value;
+
+  $("refreshButton").disabled=value;
+
+  render();
+
+}
+
+async function markRead(id){
+
+  if(busy)return;
+
+  setBusy(true);
+
+  showMessage("");
+
+  try{
+
+    await api("/read",{
+
+      method:"POST",
+
+      headers:{
+        "Content-Type":"application/json"
+      },
+
+      body:JSON.stringify({
+        notification_id:id
+      })
+
+    });
+
+    await loadNotifications();
+
+  }catch(error){
+
+    showMessage(error.message,true);
+
+  }finally{
+
+    setBusy(false);
+
+  }
+
+}
+
+async function markAllRead(){
+
+  if(busy||unreadCount===0)return;
+
+  const confirmed=window.confirm(
+    "すべてのお知らせを既読にしますか？"
+  );
+
+  if(!confirmed)return;
+
+  setBusy(true);
+
+  showMessage("");
+
+  try{
+
+    await api("/read-all",{
+
+      method:"POST",
+
+      headers:{
+        "Content-Type":"application/json"
+      },
+
+      body:JSON.stringify({})
+
+    });
+
+    showMessage(
+      "すべてのお知らせを既読にしました。"
+    );
+
+    await loadNotifications();
+
+  }catch(error){
+
+    showMessage(error.message,true);
+
+  }finally{
+
+    setBusy(false);
+
+  }
+
+}
+
+$("allTab").onclick=()=>{
+
+  if(busy)return;
+
+  mode="all";
+
+  render();
+
+};
+
+$("unreadTab").onclick=()=>{
+
+  if(busy)return;
+
+  mode="unread";
+
+  render();
+
+};
+
+$("readAllButton").onclick=markAllRead;
+
+$("refreshButton").onclick=async()=>{
+
+  if(busy)return;
+
+  setBusy(true);
+
+  showMessage("");
+
+  try{
+
+    await loadNotifications();
+
+  }finally{
+
+    setBusy(false);
+
+  }
+
+};
+
+loadNotifications();
+
+</script>
+
+</body>
+</html>
