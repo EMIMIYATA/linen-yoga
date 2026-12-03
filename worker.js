@@ -242,9 +242,9 @@ export default {
       }
 
       // 管理者専用API
-      if (path.startsWith("/api/admin/")) {
-
-        const admin = await currentUser(request, env);
+      if (path.startsWith("/api/admin/") &&
+    path !== "/api/admin/instructors" &&
+    path !== "/api/admin/instructors/review") {const admin = await currentUser(request, env);
 
         if (!admin) {
           return json({
