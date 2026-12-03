@@ -1,31 +1,278 @@
 
+const encoder = new TextEncoder();
+
+function json(data, status = 200, headers = {}) {
+  return Response.json(data, {
+    status,
+    headers: {
+      "Cache-Control": "no-store",
+      ...headers
+    }
+  });
+}
+
+function hex(bytes) {
+  return Array.from(new Uint8Array(bytes))
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function digest(value) {
+  return hex(await crypto.subtle.digest(
+    "SHA-256", encoder.encode(value)
+  ));
+}
+
+async function hashPassword(password, salt) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"]
+  );
+
+  const bits = await crypto.subtle.deriveBits({
+    name: "PBKDF2",
+    salt: encoder.encode(salt),
+    iterations: 100000,
+    hash: "SHA-256"
+  }, key, 256);
+
+  return hex(bits);
+}
+
+function cookieToken(request) {
+  return (request.headers.get("Cookie") || "")
+    .match(/(?:^|;\s*)linen_session=([a-f0-9]{64})(?:;|$)/)?.[1];
+}
+
+async function currentUser(request, env) {
+  const token = cookieToken(request);
+  if (!token) return null;
+
+  return env.DB.prepare(`
+    SELECT u.id, u.name, u.email, u.role
+    FROM sessions s
+    JOIN users u ON u.id = s.user_id
+    WHERE s.token_hash = ?
+    AND s.expires_at > ?
+  `).bind(
+    await digest(token),
+    new Date().toISOString()
+  ).first();
+}
+
+async function loginSession(env, userId) {
+  const token = hex(
+    crypto.getRandomValues(new Uint8Array(32))
+  );
+
+  const expires = new Date(
+    Date.now() + 7 * 86400000
+  ).toISOString();
+
+  await env.DB.prepare(`
+    INSERT INTO sessions
+    (token_hash, user_id, expires_at)
+    VALUES (?, ?, ?)
+  `).bind(
+    await digest(token), userId, expires
+  ).run();
+
+  return `linen_session=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=604800`;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const path = url.pathname;
+    const method = request.method;
 
-    if (url.pathname === "/api/health") {
-      try {
+    try {
+      if (path === "/api/health") {
         await env.DB.prepare("SELECT 1").first();
 
-        return Response.json({
+        return json({
           success: true,
           app: "linen",
           database: "connected"
         });
-      } catch {
-        return Response.json({
-          success: false,
-          database: "not connected"
-        }, { status: 503 });
       }
-    }
 
-    if (url.pathname.startsWith("/api/")) {
-      return Response.json({
+      if (!path.startsWith("/api/")) {
+        return env.ASSETS.fetch(request);
+      }
+
+      if (method === "POST") {
+        if (
+          request.headers.get("Origin") !== url.origin ||
+          !request.headers.get("Content-Type")
+            ?.includes("application/json")
+        ) {
+          return json({
+            error: "不正なリクエストです"
+          }, 403);
+        }
+      }
+
+      // 会員登録
+      if (path === "/api/register" &&
+          method === "POST") {
+
+        const data = await request.json();
+
+        const name = String(data.name || "").trim();
+        const email = String(data.email || "")
+          .trim().toLowerCase();
+        const password = String(data.password || "");
+
+        if (
+          !name || name.length > 100 ||
+          email.length > 254 ||
+          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+          password.length < 12 ||
+          password.length > 128
+        ) {
+          return json({
+            error: "入力内容を確認してください。パスワードは12文字以上です。"
+          }, 400);
+        }
+
+        const salt = hex(
+          crypto.getRandomValues(new Uint8Array(16))
+        );
+
+        const hash = await hashPassword(password, salt);
+
+        const result = await env.DB.prepare(`
+          INSERT INTO users
+          (name, email, password_hash, role)
+          VALUES (?, ?, ?, 'customer')
+          ON CONFLICT(email) DO NOTHING
+        `).bind(
+          name, email, salt + ":" + hash
+        ).run();
+
+        if (!result.meta.changes) {
+          return json({
+            error: "この情報では登録できません"
+          }, 409);
+        }
+
+        const cookie = await loginSession(
+          env, result.meta.last_row_id
+        );
+
+        return json({
+          success: true,
+          message: "会員登録が完了しました"
+        }, 201, {
+          "Set-Cookie": cookie
+        });
+      }
+
+      // ログイン
+      if (path === "/api/login" &&
+          method === "POST") {
+
+        const data = await request.json();
+
+        const email = String(data.email || "")
+          .trim().toLowerCase();
+        const password = String(data.password || "");
+
+        if (email.length > 254 ||
+            password.length > 128) {
+          return json({
+            error: "入力内容を確認してください"
+          }, 400);
+        }
+
+        const user = await env.DB.prepare(`
+          SELECT * FROM users WHERE email = ?
+        `).bind(email).first();
+
+        const [salt, stored] = (
+          user?.password_hash ||
+          "00000000000000000000000000000000:" +
+          "0".repeat(64)
+        ).split(":");
+
+        const hash = await hashPassword(password, salt);
+
+        const valid = crypto.subtle.timingSafeEqual(
+          encoder.encode(hash),
+          encoder.encode(stored)
+        );
+
+        if (!user || !valid) {
+          return json({
+            error: "メールアドレスまたはパスワードが違います"
+          }, 401);
+        }
+
+        const cookie = await loginSession(env, user.id);
+
+        return json({
+          success: true,
+          name: user.name,
+          role: user.role
+        }, 200, {
+          "Set-Cookie": cookie
+        });
+      }
+
+      // マイページ
+      if (path === "/api/me" &&
+          method === "GET") {
+
+        const user = await currentUser(request, env);
+
+        if (!user) {
+          return json({
+            error: "ログインしてください"
+          }, 401);
+        }
+
+        return json({
+          success: true,
+          user
+        });
+      }
+
+      // ログアウト
+      if (path === "/api/logout" &&
+          method === "POST") {
+
+        const token = cookieToken(request);
+
+        if (token) {
+          await env.DB.prepare(`
+            DELETE FROM sessions
+            WHERE token_hash = ?
+          `).bind(await digest(token)).run();
+        }
+
+        return json({
+          success: true
+        }, 200, {
+          "Set-Cookie":
+            "linen_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0"
+        });
+      }
+
+      return json({
         error: "Not found"
-      }, { status: 404 });
-    }
+      }, 404);
 
-    return env.ASSETS.fetch(request);
+    } catch (error) {
+      console.error(error);
+
+      return json({
+        success: false,
+        error: "処理に失敗しました"
+      }, 500);
+    }
   }
 };
