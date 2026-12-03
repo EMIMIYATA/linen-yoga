@@ -1081,6 +1081,177 @@ if (path === "/api/instructor/lesson-manage") {
     error: "操作内容が正しくありません"
   }, 400);
 }
+     // お客様向けレッスン検索
+if (
+  path === "/api/lessons" &&
+  method === "GET"
+) {
+
+  const keyword = (
+    url.searchParams.get("q") || ""
+  ).trim().slice(0, 100);
+
+  const category =
+    url.searchParams.get("category") || "all";
+
+  const categories = [
+    "all",
+    "trial",
+    "personal",
+    "group",
+    "diet",
+    "monthly"
+  ];
+
+  if (!categories.includes(category)) {
+    return json({
+      error: "カテゴリーが正しくありません"
+    }, 400);
+  }
+
+  const conditions = [
+    "l.active = 1",
+    "i.approved = 1",
+    "s.status = 'available'",
+    "julianday(s.start_at) > julianday('now')"
+  ];
+
+  const values = [];
+
+  if (category === "trial") {
+
+    conditions.push("l.is_trial = 1");
+
+  } else if (category !== "all") {
+
+    conditions.push("l.lesson_type = ?");
+    values.push(category);
+
+  }
+
+  if (keyword) {
+
+    conditions.push(`
+      (
+        l.title LIKE ?
+        OR l.description LIKE ?
+        OR i.display_name LIKE ?
+        OR i.profile LIKE ?
+      )
+    `);
+
+    const search = "%" + keyword + "%";
+
+    values.push(
+      search,
+      search,
+      search,
+      search
+    );
+
+  }
+
+  const result = await env.DB.prepare(`
+    SELECT
+      l.id,
+      l.title,
+      l.description,
+      l.lesson_type,
+      l.duration,
+      l.price,
+      l.is_trial,
+      i.id AS instructor_id,
+      i.display_name AS instructor_name,
+      i.photo_url AS instructor_photo,
+      MIN(s.start_at) AS next_start_at
+    FROM lessons l
+    JOIN instructors i
+      ON l.instructor_id = i.id
+    JOIN schedules s
+      ON s.lesson_id = l.id
+    WHERE ${conditions.join(" AND ")}
+    GROUP BY l.id
+    ORDER BY next_start_at ASC
+    LIMIT 100
+  `).bind(...values).all();
+
+  return json({
+    success: true,
+    lessons: result.results
+  });
+
+}
+
+
+// お客様向けレッスン詳細
+if (
+  path === "/api/lesson-detail" &&
+  method === "GET"
+) {
+
+  const lessonId = Number(
+    url.searchParams.get("id")
+  );
+
+  if (
+    !Number.isInteger(lessonId) ||
+    lessonId < 1
+  ) {
+    return json({
+      error: "レッスンを選択してください"
+    }, 400);
+  }
+
+  const lesson = await env.DB.prepare(`
+    SELECT
+      l.id,
+      l.title,
+      l.description,
+      l.lesson_type,
+      l.duration,
+      l.price,
+      l.is_trial,
+      i.id AS instructor_id,
+      i.display_name AS instructor_name,
+      i.profile AS instructor_profile,
+      i.qualification,
+      i.photo_url AS instructor_photo
+    FROM lessons l
+    JOIN instructors i
+      ON l.instructor_id = i.id
+    WHERE l.id = ?
+    AND l.active = 1
+    AND i.approved = 1
+  `).bind(lessonId).first();
+
+  if (!lesson) {
+    return json({
+      error: "公開中のレッスンが見つかりません"
+    }, 404);
+  }
+
+  const result = await env.DB.prepare(`
+    SELECT
+      id,
+      lesson_id,
+      start_at,
+      capacity,
+      status
+    FROM schedules
+    WHERE lesson_id = ?
+    AND status = 'available'
+    AND julianday(start_at) > julianday('now')
+    ORDER BY start_at ASC
+    LIMIT 100
+  `).bind(lessonId).all();
+
+  return json({
+    success: true,
+    lesson: lesson,
+    schedules: result.results
+  });
+
+}
       // ログアウト
       if (path === "/api/logout" &&
           method === "POST") {
