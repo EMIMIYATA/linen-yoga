@@ -241,6 +241,81 @@ export default {
         });
       }
 
+      // 管理者専用API
+      if (path.startsWith("/api/admin/")) {
+
+        const admin = await currentUser(request, env);
+
+        if (!admin) {
+          return json({
+            error: "ログインしてください"
+          }, 401);
+        }
+
+        if (admin.role !== "admin") {
+          return json({
+            error: "管理者権限がありません"
+          }, 403);
+        }
+
+        // ダッシュボード集計
+        if (
+          path === "/api/admin/dashboard" &&
+          method === "GET"
+        ) {
+
+          const results = await env.DB.batch([
+
+            env.DB.prepare(`
+              SELECT COUNT(*) AS total
+              FROM users
+              WHERE role = 'customer'
+            `),
+
+            env.DB.prepare(`
+              SELECT COUNT(*) AS total
+              FROM instructors
+            `),
+
+            env.DB.prepare(`
+              SELECT COUNT(*) AS total
+              FROM bookings b
+              JOIN schedules s
+                ON s.id = b.schedule_id
+              JOIN lessons l
+                ON l.id = s.lesson_id
+              WHERE b.status = 'confirmed'
+                AND l.is_trial = 1
+            `),
+
+            env.DB.prepare(`
+              SELECT COALESCE(SUM(amount), 0) AS total
+              FROM payments
+              WHERE status = 'paid'
+              AND strftime(
+                '%Y-%m', created_at, '+9 hours'
+              ) = strftime(
+                '%Y-%m', 'now', '+9 hours'
+              )
+            `)
+
+          ]);
+
+          return json({
+            success: true,
+            users: results[0].results[0].total,
+            instructors: results[1].results[0].total,
+            bookings: results[2].results[0].total,
+            sales: results[3].results[0].total
+          });
+        }
+
+        return json({
+          error: "Not found"
+        }, 404);
+      }
+
+
       // ログアウト
       if (path === "/api/logout" &&
           method === "POST") {
