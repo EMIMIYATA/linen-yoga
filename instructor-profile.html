@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<title>Instructor | linen YOGA & DIET</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+  --bg:#eeece5;
+  --paper:#faf9f5;
+  --ink:#625e50;
+  --green:#879177;
+  --muted:#89897d;
+  --line:#deddd5;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:14px/1.9 'Noto Sans JP',sans-serif;
+}
+
+header{
+  text-align:center;
+  background:var(--paper);
+  padding:24px;
+  border-bottom:1px solid var(--line);
+}
+
+.logo{
+  font:38px Georgia,serif;
+  letter-spacing:5px;
+}
+
+.subtitle{
+  font-size:10px;
+  letter-spacing:3px;
+}
+
+main{
+  max-width:650px;
+  margin:auto;
+  padding:20px 20px 45px;
+}
+
+.hero{
+  min-height:230px;
+  padding:26px;
+  border-radius:22px;
+  display:flex;
+  align-items:flex-end;
+  background:
+    linear-gradient(90deg,
+    rgba(250,249,245,.92),
+    rgba(250,249,245,.12)),
+    url('./hero.jpg') center/cover;
+}
+
+h1{
+  font:normal 34px Georgia,serif;
+  margin:5px 0;
+}
+
+h2{
+  font:500 23px 'Shippori Mincho',serif;
+  margin:12px 0;
+}
+
+h3{
+  font-size:16px;
+  font-weight:500;
+}
+
+.english{
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--muted);
+}
+
+.card{
+  background:var(--paper);
+  border-radius:20px;
+  padding:22px;
+  margin:18px 0;
+  overflow:hidden;
+}
+
+.photo{
+  width:100%;
+  aspect-ratio:4/3;
+  object-fit:cover;
+  border-radius:14px;
+  background:#e2e3da;
+  display:block;
+}
+
+.placeholder{
+  width:100%;
+  aspect-ratio:4/3;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:14px;
+  background:#e2e3da;
+  color:#879177;
+  font:40px Georgia,serif;
+}
+
+.profile-text{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin:14px 0;
+}
+
+.tag{
+  background:#e3e7db;
+  color:#727b65;
+  border-radius:30px;
+  padding:5px 12px;
+  font-size:11px;
+  overflow-wrap:anywhere;
+  max-width:100%;
+}
+
+label{
+  display:block;
+  font-size:13px;
+  margin:18px 0 6px;
+}
+
+input,textarea{
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:13px;
+  background:white;
+  color:var(--ink);
+  font:16px 'Noto Sans JP',sans-serif;
+}
+
+textarea{
+  min-height:120px;
+  resize:vertical;
+}
+
+.primary,.secondary{
+  display:block;
+  width:100%;
+  padding:14px;
+  border-radius:12px;
+  text-align:center;
+  text-decoration:none;
+  font:inherit;
+  cursor:pointer;
+  margin-top:14px;
+}
+
+.primary{
+  background:var(--green);
+  color:white;
+  border:0;
+}
+
+.secondary{
+  background:transparent;
+  border:1px solid var(--line);
+  color:var(--ink);
+}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.line{
+  height:1px;
+  background:var(--line);
+  margin:22px 0;
+}
+
+.note{
+  font-size:11px;
+  color:var(--muted);
+}
+
+.message{
+  padding:12px 0;
+  color:#727b65;
+}
+
+.error{
+  color:#a35c55;
+}
+
+.price{
+  font:25px Georgia,serif;
+  color:#727b65;
+}
+
+footer{
+  padding:25px;
+  text-align:center;
+  color:var(--muted);
+  font:italic 18px Georgia,serif;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">linen</div>
+  <div class="subtitle">YOGA &amp; DIET</div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div>
+    <div class="english" id="heroLabel">
+      FIND YOUR INSTRUCTOR
+    </div>
+    <h1 id="heroTitle">Instructors.</h1>
+    <div id="heroText">
+      あなたに合った講師と出会う
+    </div>
+  </div>
+</section>
+
+<div id="message" class="message"
+  role="status"></div>
+
+<div id="content">
+  読み込んでいます…
+</div>
+
+</main>
+
+<footer>
+  Make time for yourself.
+</footer>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+
+const params=new URLSearchParams(
+  location.search
+);
+
+const mode=params.get("mode");
+const instructorId=params.get("id");
+
+const content=$("content");
+
+function el(tag,className,text){
+
+  const node=document.createElement(tag);
+
+  if(className){
+    node.className=className;
+  }
+
+  if(text!==undefined){
+    node.textContent=text;
+  }
+
+  return node;
+
+}
+
+function link(text,href,className="primary"){
+
+  const node=el("a",className,text);
+
+  node.href=href;
+
+  return node;
+
+}
+
+function message(text,error=false){
+
+  $("message").textContent=text;
+
+  $("message").className=
+    error?"message error":"message";
+
+}
+
+async function api(path,options={}){
+
+  const response=await fetch(path,{
+    credentials:"same-origin",
+    cache:"no-store",
+    ...options
+  });
+
+  const data=await response.json();
+
+  if(!response.ok){
+
+    const error=new Error(
+      data.error||"通信に失敗しました"
+    );
+
+    error.status=response.status;
+
+    throw error;
+
+  }
+
+  return data;
+
+}
+
+function safePhoto(value){
+
+  try{
+
+    const url=new URL(value);
+
+    if(
+      url.protocol==="https:" &&
+      !url.username &&
+      !url.password
+    ){
+      return url.href;
+    }
+
+  }catch{}
+
+  return "";
+
+}
+
+function photo(value){
+
+  const wrapper=el("div");
+
+  const placeholder=el(
+    "div","placeholder","linen"
+  );
+
+  const url=safePhoto(value);
+
+  if(!url){
+
+    wrapper.append(placeholder);
+
+    return wrapper;
+
+  }
+
+  const image=el("img","photo");
+
+  image.alt="講師プロフィール写真";
+
+  image.loading="lazy";
+
+  image.referrerPolicy="no-referrer";
+
+  image.onerror=()=>{
+    wrapper.replaceChildren(placeholder);
+  };
+
+  wrapper.append(image);
+
+  image.src=url;
+
+  return wrapper;
+
+}
+
+function tags(value){
+
+  const box=el("div","tags");
+
+  String(value||"")
+    .split(/[、,\n]+/)
+    .map(v=>v.trim())
+    .filter(Boolean)
+    .slice(0,20)
+    .forEach(v=>{
+
+      box.append(el("span","tag",v));
+
+    });
+
+  return box;
+
+}
+
+function hero(label,title,text){
+
+  $("heroLabel").textContent=label;
+  $("heroTitle").textContent=title;
+  $("heroText").textContent=text;
+
+}
+
+function field(form,labelText,name,value,max,
+  multiline=false){
+
+  const label=el("label","",labelText);
+
+  label.htmlFor=name;
+
+  const input=el(
+    multiline?"textarea":"input"
+  );
+
+  input.id=name;
+  input.name=name;
+  input.value=value||"";
+  input.maxLength=max;
+
+  form.append(label,input);
+
+  return input;
+
+}
+
+
+// 講師プロフィール編集
+
+async function editProfile(){
+
+  hero(
+    "INSTRUCTOR'S ROOM",
+    "My Profile.",
+    "あなたらしいプロフィールを"
+  );
+
+  const data=await api(
+    "/api/instructor/profile"
+  );
+
+  const i=data.instructor;
+
+  content.replaceChildren();
+
+  const form=el("form","card");
+
+  form.append(
+    el("h2","","プロフィール編集")
+  );
+
+  const preview=el("div");
+
+  preview.append(photo(i.photo_url));
+
+  form.append(preview);
+
+  const name=field(
+    form,"講師名",
+    "display_name",i.display_name,80
+  );
+
+  name.required=true;
+
+  const profile=field(
+    form,"自己紹介",
+    "profile",i.profile,3000,true
+  );
+
+  const qualification=field(
+    form,"保有資格",
+    "qualification",i.qualification,
+    1000,true
+  );
+
+  const specialties=field(
+    form,"得意なレッスン",
+    "specialties",i.specialties,
+    500,true
+  );
+
+  specialties.placeholder=
+    "初心者歓迎、パーソナルヨガ、ダイエット";
+
+  const photoUrl=field(
+    form,"プロフィール写真URL",
+    "photo_url",i.photo_url,2000
+  );
+
+  photoUrl.type="url";
+
+  photoUrl.placeholder=
+    "https://...";
+
+  form.append(
+    el("p","note",
+      "公開してよいHTTPS画像URLを入力してください。写真なしでも保存できます。")
+  );
+
+  const previewButton=el(
+    "button","secondary","写真を確認する"
+  );
+
+  previewButton.type="button";
+
+  previewButton.onclick=()=>{
+
+    preview.replaceChildren(
+      photo(photoUrl.value.trim())
+    );
+
+  };
+
+  const save=el(
+    "button","primary",
+    "プロフィールを保存する"
+  );
+
+  save.type="submit";
+
+  form.append(previewButton,save);
+
+  form.onsubmit=async event=>{
+
+    event.preventDefault();
+
+    save.disabled=true;
+
+    message("");
+
+    try{
+
+      await api(
+        "/api/instructor/profile",{
+
+          method:"POST",
+
+          headers:{
+            "Content-Type":"application/json"
+          },
+
+          body:JSON.stringify({
+
+            display_name:name.value,
+            profile:profile.value,
+            qualification:qualification.value,
+            specialties:specialties.value,
+            photo_url:photoUrl.value
+
+          })
+
+        }
+      );
+
+      message(
+        "プロフィールを保存しました。"
+      );
+
+      preview.replaceChildren(
+        photo(photoUrl.value.trim())
+      );
+
+    }catch(error){
+
+      message(error.message,true);
+
+    }finally{
+
+      save.disabled=false;
+
+    }
+
+  };
+
+  content.append(
+
+    form,
+
+    link(
+      "お客様向けプロフィールを見る",
+      "./instructor-profile.html?id="+
+      encodeURIComponent(i.id)
+    ),
+
+    link(
+      "講師マイページへ戻る",
+      "./instructor-dashboard.html",
+      "secondary"
+    )
+
+  );
+
+}
+
+
+// お客様向け講師一覧
+
+async function instructorList(){
+
+  const data=await api("/api/instructors");
+
+  content.replaceChildren();
+
+  if(!data.instructors.length){
+
+    content.append(
+      el("div","card",
+        "現在、公開中の講師はいません。")
+    );
+
+  }
+
+  for(const i of data.instructors){
+
+    const card=el("article","card");
+
+    card.append(
+
+      photo(i.photo_url),
+
+      el("p","english","YOGA INSTRUCTOR"),
+
+      el("h2","",i.display_name),
+
+      tags(i.specialties),
+
+      el(
+        "p","profile-text",
+        String(i.profile||"").slice(0,150)
+      ),
+
+      el(
+        "p","note",
+        "公開レッスン "+
+        Number(i.lesson_count||0)+"件"
+      ),
+
+      link(
+        "プロフィールを見る",
+        "./instructor-profile.html?id="+
+        encodeURIComponent(i.id)
+      )
+
+    );
+
+    content.append(card);
+
+  }
+
+  content.append(
+
+    link(
+      "レッスンを探す",
+      "./lessons.html"
+    ),
+
+    link(
+      "ホームへ戻る",
+      "./index.html","secondary"
+    )
+
+  );
+
+}
+
+
+// お客様向け講師詳細
+
+async function instructorDetail(){
+
+  const data=await api(
+    "/api/instructor-detail?id="+
+    encodeURIComponent(instructorId)
+  );
+
+  const i=data.instructor;
+
+  hero(
+    "YOUR INSTRUCTOR",
+    "Meet your instructor.",
+    "心と身体を整えるひととき"
+  );
+
+  content.replaceChildren();
+
+  const card=el("article","card");
+
+  card.append(
+
+    photo(i.photo_url),
+
+    el("p","english",
+      "YOGA & WELLNESS INSTRUCTOR"),
+
+    el("h2","",i.display_name),
+
+    tags(i.specialties),
+
+    el("div","line"),
+
+    el("h3","","自己紹介"),
+
+    el("p","profile-text",
+      i.profile||"準備中です。"),
+
+    el("h3","","保有資格"),
+
+    el("p","profile-text",
+      i.qualification||"未登録")
+
+  );
+
+  content.append(card);
+
+  content.append(
+    el("h2","","担当レッスン")
+  );
+
+  if(!data.lessons.length){
+
+    content.append(
+      el("div","card",
+        "現在、公開中のレッスンはありません。")
+    );
+
+  }
+
+  const types={
+
+    personal:"パーソナル",
+    group:"グループ",
+    diet:"ダイエット",
+    monthly:"月額レッスン"
+
+  };
+
+  for(const lesson of data.lessons){
+
+    const item=el("article","card");
+
+    const trial=
+      Number(lesson.is_trial)===1 &&
+      Number(lesson.price)===0 &&
+      lesson.lesson_type!=="monthly";
+
+    item.append(
+
+      el("p","english",
+        types[lesson.lesson_type]||
+        "LESSON"),
+
+      el("h2","",lesson.title),
+
+      el("p","profile-text",
+        lesson.description||""),
+
+      el("p","note",
+        lesson.duration+"分"),
+
+      el("div","price",
+        trial
+          ?"無料体験"
+          :"¥"+Number(lesson.price)
+            .toLocaleString("ja-JP"))
+
+    );
+
+    if(trial){
+
+      item.append(
+        link(
+          "無料体験を予約する",
+          "./booking.html?id="+
+          encodeURIComponent(lesson.id)
+        )
+      );
+
+    }else{
+
+      item.append(
+        el("p","note",
+          "有料予約の受付は準備中です。")
+      );
+
+    }
+
+    content.append(item);
+
+  }
+
+  content.append(
+
+    link(
+      "講師一覧へ戻る",
+      "./instructor-profile.html",
+      "secondary"
+    ),
+
+    link(
+      "レッスンを探す",
+      "./lessons.html",
+      "secondary"
+    )
+
+  );
+
+}
+
+
+async function start(){
+
+  try{
+
+    if(mode==="edit"){
+
+      await editProfile();
+
+    }else if(instructorId!==null){
+
+      await instructorDetail();
+
+    }else{
+
+      await instructorList();
+
+    }
+
+  }catch(error){
+
+    content.replaceChildren(
+      el("div","card error",error.message)
+    );
+
+    if(error.status===401){
+
+      content.append(
+        link("ログインする","./app.html")
+      );
+
+    }
+
+    content.append(
+      link(
+        "ホームへ戻る",
+        "./index.html","secondary"
+      )
+    );
+
+  }
+
+}
+
+start();
+
+</script>
+</body>
+</html>
