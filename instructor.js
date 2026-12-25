@@ -111,7 +111,12 @@ $("instructorForm").addEventListener(
     message("");
 
     try {
+      const read = $("contractRead");
+      if (!read?.checked) throw new Error("講師契約の内容をご確認ください。画面を再読み込みしてください。");
       await api("instructor/apply", {
+        contract_read: { acknowledged: true,
+          version: read.dataset.version, sha256: read.dataset.sha
+        },
         display_name: $("displayName").value.trim(),
         qualification: $("qualification").value.trim(),
         profile: $("profile").value.trim(),

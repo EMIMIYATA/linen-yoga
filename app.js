@@ -71,7 +71,13 @@ $("registerForm").onsubmit = async event => {
   $("message").textContent = "登録しています…";
 
   try {
+    const consent = $("memberAgreement");
+    if (!consent?.checked) throw new Error("規約・プライバシーポリシーへの同意が必要です。画面を再読み込みしてください。");
     await api("register", {
+      consent: { accepted: true,
+        terms: { version: consent.dataset.termsVersion, sha256: consent.dataset.termsSha },
+        privacy: { version: consent.dataset.privacyVersion, sha256: consent.dataset.privacySha }
+      },
       name: $("registerName").value.trim(),
       email: $("registerEmail").value.trim(),
       password: $("registerPassword").value

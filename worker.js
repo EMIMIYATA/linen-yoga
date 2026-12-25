@@ -82,6 +82,49 @@ async function loginSession(env, userId, remember = true) {
 
   return `linen_session=${token}; Path=/; HttpOnly; Secure; SameSite=Strict${remember ? '; Max-Age=604800' : ''}`;
 }
+// Registration-phase intake evidence; this is not the electronic-signature ledger.
+const INTAKE_DOCS = {
+  "terms": {
+    "version": "2026-12-25-01",
+    "sha256": "e288446484121c474ced6ecf1f898bdd140ff3fa0e62508fa7cae10221a5a20f",
+    "path": "/linen_terms.html"
+  },
+  "privacy": {
+    "version": "2026-12-25-01",
+    "sha256": "34b2cbf95ba9264c757460b5aa9d9e10855ecd2f6791262db2621a1732e6af84",
+    "path": "/linen_privacy.html"
+  },
+  "contract-instructor": {
+    "version": "2026-12-25-01",
+    "sha256": "3635f6c1de153591be4d664b84141c4c62c88647e08e191dd1cc1a6b6f51c639",
+    "path": "/linen_teacher_contract.html"
+  }
+};
+function intakeDocMatches(input, kind) {
+  const doc = INTAKE_DOCS[kind];
+  return input?.version === doc.version && input?.sha256 === doc.sha256;
+}
+async function verifyIntakeAssets(env, url, kinds) {
+  for (const kind of kinds) {
+    const doc = INTAKE_DOCS[kind];
+    let res = await env.ASSETS.fetch(new Request(new URL(doc.path, url.origin)));
+    // Static assets may canonicalize /name.html to /name. Follow only that
+    // exact same-origin alias via the binding (never an external URL).
+    if ([301, 302, 307, 308].includes(res.status) && res.headers.has("Location")) {
+      const target = new URL(res.headers.get("Location"), url.origin);
+      if (target.origin !== url.origin || target.pathname !== doc.path.slice(0, -5) ||
+          target.search || target.hash) throw new Error("intake_doc_redirect_mismatch");
+      res = await env.ASSETS.fetch(new Request(target));
+    }
+    if (res.status !== 200 || hex(await crypto.subtle.digest("SHA-256", await res.arrayBuffer())) !== doc.sha256) {
+      throw new Error("intake_doc_asset_mismatch");
+    }
+  }
+}
+function duplicateConstraint(error, column) {
+  // D1 reports SQLite constraint failures; no other write error is downgraded.
+  return String(error?.message || error).includes("UNIQUE constraint failed: " + column);
+}
 async function sendEmail(env, to, subject, html) {
   const response = await fetch(
     "https://api.resend.com/emails",
@@ -169,6 +212,14 @@ export default {
 
         const data = await request.json();
 
+        if (data?.consent?.accepted !== true) {
+          return json({error: "利用規約・プライバシーポリシーへの同意が必要です。画面を再読み込みしてください。"}, 400);
+        }
+        if (!intakeDocMatches(data.consent.terms, "terms") ||
+            !intakeDocMatches(data.consent.privacy, "privacy")) {
+          return json({error: "規約の版が変わりました。画面を再読み込みし、再確認してください。"}, 409);
+        }
+
         const name = String(data.name || "").trim();
         const email = String(data.email || "")
           .trim().toLowerCase();
@@ -192,24 +243,41 @@ export default {
 
         const hash = await hashPassword(password, salt);
 
-        const result = await env.DB.prepare(`
-          INSERT INTO users
-          (name, email, password_hash, role)
-          VALUES (?, ?, ?, 'customer')
-          ON CONFLICT(email) DO NOTHING
-        `).bind(
-          name, email, salt + ":" + hash
-        ).run();
+        await verifyIntakeAssets(env, url, ["terms", "privacy"]).catch(e => console.warn("linen-intake-doc", e.message));
+        const terms = INTAKE_DOCS.terms;
+        const privacy = INTAKE_DOCS.privacy;
+        const token = hex(crypto.getRandomValues(new Uint8Array(32)));
+        const tokenHash = await digest(token);
+        const expires = new Date(Date.now() + 7 * 86400000).toISOString();
 
-        if (!result.meta.changes) {
-          return json({
-            error: "この情報では登録できません"
-          }, 409);
+        try {
+          // D1 batch is atomic; never leave an account or a session without both records.
+          // No ON CONFLICT DO NOTHING: a duplicate account aborts the entire batch.
+          await env.DB.batch([
+            env.DB.prepare(`
+              INSERT INTO users (name, email, password_hash, role)
+              VALUES (?, ?, ?, 'customer')
+            `).bind(name, email, salt + ":" + hash),
+            env.DB.prepare(`
+              INSERT INTO linen_intake_acknowledgements
+                (user_id, kind, version, sha256, action, instructor_id)
+              VALUES
+                ((SELECT id FROM users WHERE email=?), 'terms', ?, ?, 'member_agreement', NULL),
+                ((SELECT id FROM users WHERE email=?), 'privacy', ?, ?, 'member_agreement', NULL)
+            `).bind(email, terms.version, terms.sha256, email, privacy.version, privacy.sha256),
+            env.DB.prepare(`
+              INSERT INTO sessions (token_hash, user_id, expires_at)
+              VALUES (?, (SELECT id FROM users WHERE email=?), ?)
+            `).bind(tokenHash, email, expires)
+          ]);
+        } catch (error) {
+          if (duplicateConstraint(error, "users.email")) {
+            return json({error: "この情報では登録できません"}, 409);
+          }
+          throw error;
         }
 
-        const cookie = await loginSession(
-          env, result.meta.last_row_id
-        );
+        const cookie = `linen_session=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=604800`;
 
         return json({
           success: true,
@@ -562,6 +630,13 @@ if (
 
   const data = await request.json();
 
+  if (data?.contract_read?.acknowledged !== true) {
+    return json({error: "講師契約の内容をご確認ください。画面を再読み込みしてください。"}, 400);
+  }
+  if (!intakeDocMatches(data.contract_read, "contract-instructor")) {
+    return json({error: "講師契約の版が変わりました。画面を再読み込みし、再確認してください。"}, 409);
+  }
+
   const displayName =
     String(data.display_name || "").trim();
 
@@ -601,31 +676,29 @@ if (
     }
   }
 
-  const result = await env.DB.prepare(`
-    INSERT INTO instructors (
-      user_id,
-      display_name,
-      profile,
-      qualification,
-      photo_url,
-      approved,
-      created_at
-    )
-    VALUES (?, ?, ?, ?, ?, 0, ?)
-    ON CONFLICT(user_id) DO NOTHING
-  `).bind(
-    user.id,
-    displayName,
-    profile,
-    qualification,
-    photoUrl,
-    new Date().toISOString()
-  ).run();
+  await verifyIntakeAssets(env, url, ["contract-instructor"]).catch(e => console.warn("linen-intake-doc", e.message));
+  const doc = INTAKE_DOCS["contract-instructor"];
 
-  if (!result.meta.changes) {
-    return json({
-      error: "すでに講師登録されています。"
-    }, 409);
+  try {
+    // A read acknowledgement is NOT agreement/signature or approval.
+    await env.DB.batch([
+      env.DB.prepare(`
+        INSERT INTO instructors (
+          user_id, display_name, profile, qualification, photo_url, approved, created_at
+        ) VALUES (?, ?, ?, ?, ?, 0, ?)
+      `).bind(user.id, displayName, profile, qualification, photoUrl, new Date().toISOString()),
+      env.DB.prepare(`
+        INSERT INTO linen_intake_acknowledgements
+          (user_id, kind, version, sha256, action, instructor_id)
+        VALUES (?, 'contract-instructor', ?, ?, 'instructor_read',
+          (SELECT id FROM instructors WHERE user_id=?))
+      `).bind(user.id, doc.version, doc.sha256, user.id)
+    ]);
+  } catch (error) {
+    if (duplicateConstraint(error, "instructors.user_id")) {
+      return json({error: "すでに講師登録されています。"}, 409);
+    }
+    throw error;
   }
 
   return json({
