@@ -2,13 +2,45 @@
   "name": "linen-yoga",
   "main": "worker.js",
   "compatibility_date": "2026-11-29",
-"vars": {
-  "EMAIL_FROM": "linen <linen@mamitte.com>"
-},
+  "vars": {
+    "EMAIL_FROM": "linen <linen@mamitte.com>"
+  },
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/lessons", "/lessons/", "/lessons.html", "/booking", "/booking/", "/booking.html", "/instructor-profile", "/instructor-profile/", "/instructor-profile.html"]
+    "run_worker_first": [
+      "/api/*",
+      "/lessons",
+      "/lessons/",
+      "/lessons.html",
+      "/booking",
+      "/booking/",
+      "/booking.html",
+      "/instructor-profile",
+      "/instructor-profile/",
+      "/instructor-profile.html",
+      "/",
+      "/index.html",
+      "/app",
+      "/app/",
+      "/app.html",
+      "/app.js",
+      "/instructor",
+      "/instructor/",
+      "/instructor.html",
+      "/instructor.js",
+      "/admin.html",
+      "/admin.js",
+      "/my-bookings",
+      "/my-bookings.html",
+      "/instructor-bookings.html",
+      "/instructor-dashboard.html",
+      "/notifications.html",
+      "/schedule",
+      "/schedule.html",
+      "/legal-contract.html",
+      "/legal-qa-panel.js"
+    ]
   },
   "d1_databases": [
     {
@@ -16,5 +48,11 @@
       "database_name": "linen-db",
       "database_id": "875ea640-eac4-4efb-a090-84f9715b325e"
     }
-  ]
+  ],
+  "keep_vars": true,
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  }
 }
