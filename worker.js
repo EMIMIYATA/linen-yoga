@@ -113,6 +113,30 @@ export default {
     const method = request.method;
 
     try {
+
+      // Registration-only release: all public lesson discovery and new booking are closed.
+      // Keep prior-account login, instructor intake, and existing booking reads/cancels unchanged.
+      if ((method === "GET" || method === "HEAD") &&
+          ["/lessons", "/lessons/", "/lessons.html", "/booking", "/booking/", "/booking.html", "/instructor-profile", "/instructor-profile/", "/instructor-profile.html"].includes(path)) {
+        // Own-profile edit is existing authenticated management, not public listing.
+        if (["/instructor-profile", "/instructor-profile/", "/instructor-profile.html"].includes(path) &&
+            url.searchParams.get("mode") === "edit" && !url.searchParams.has("id")) {
+          return env.ASSETS.fetch(request);
+        }
+        const target = new URL("/preparing.html", url.origin);
+        return new Response(null, {
+          status: 302,
+          headers: {"Location": target.href, "Cache-Control": "no-store"}
+        });
+      }
+      if ((path === "/api/bookings" && method === "POST") ||
+          ["/api/lessons", "/api/lesson-detail", "/api/availability", "/api/instructors", "/api/instructor-detail"].includes(path)) {
+        return json({
+          success: false,
+          error: "レッスンの購入・月額・無料体験の申込みは準備中です。",
+          state: "preparing"
+        }, 503);
+      }
       if (path === "/api/health") {
         await env.DB.prepare("SELECT 1").first();
 
