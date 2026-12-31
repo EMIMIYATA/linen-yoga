@@ -7312,4 +7312,17 @@ async scheduled(_event,env){
  if(!await verifyLiveStripeAccount(e,'LINEN_SINGLE_STRIPE_KEY'))return;
  try{await QA_C.processRefunds(e);}catch{console.error('linen_live_cancel_refund_retry');}
  try{await QA_S.processLateRefunds(e);}catch{console.error('linen_live_late_refund_retry');}
+ if(e.LINEN_LIVE_ACCEPTANCE_ENABLED!=='true'){
+  if(await verifyLiveStripeAccount(e,'LINEN_MONTHLY_STRIPE_KEY')){
+   console.info('linen_monthly_account_check_ok');
+   for(const [name,amount] of [['LINEN_MONTHLY_LIVE_PRICE_3300',3300],['LINEN_MONTHLY_LIVE_PRICE_16280',16280]]){
+    let ok=false;
+    try{
+     const res=await fetch('https://api.stripe.com/v1/prices/'+e[name],{method:'GET',headers:{Authorization:'Bearer '+e.LINEN_MONTHLY_STRIPE_KEY},redirect:'error',signal:AbortSignal.timeout(8000)});
+     if(res.ok){const p=await res.json();ok=p?.object==='price'&&p.id===e[name]&&p.active===true&&p.livemode===true&&p.currency==='jpy'&&p.unit_amount===amount&&p.recurring?.interval==='month'&&p.recurring?.interval_count===1;}
+    }catch{}
+    console.info('linen_monthly_price_check',name,ok?'ok':'failed');
+   }
+  }
+ }
 }};
