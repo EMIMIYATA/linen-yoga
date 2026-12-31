@@ -2,6 +2,7 @@
   "name": "linen-yoga",
   "main": "worker.js",
   "compatibility_date": "2026-11-29",
+  "compatibility_flags": ["fetch_redirect_error"],
   "vars": {
     "EMAIL_FROM": "linen <linen@mamitte.com>"
   },
