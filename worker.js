@@ -4295,6 +4295,7 @@ async function sendEmail(env, to, subject, html) {
   return await response.json();
 }
 return {
+  currentUser,
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
@@ -7248,6 +7249,18 @@ const staticAssets={fetch(req){
  return qaText(req.method==='HEAD'?null:Uint8Array.from(atob(item[1]),x=>x.charCodeAt(0)),200,{'Content-Type':item[0]});
 }};
 // Live sale acceptance is separate from existing-contract support, already-paid events and the refund queue.
+// A closed production site may temporarily admit exactly one authenticated customer for a supervised pilot.
+async function pilotMember(req,env,now=Math.floor(Date.now()/1000)){
+  if(env.LINEN_LIVE_ACCEPTANCE_ENABLED!=='false'||typeof env.LINEN_LIVE_PILOT!=='string')return false;
+  try{
+    const p=JSON.parse(env.LINEN_LIVE_PILOT);
+    if(!p||Array.isArray(p)||Object.keys(p).sort().join(',')!=='ends_at,member_id,starts_at')return false;
+    if(!Number.isSafeInteger(p.member_id)||p.member_id<=0||!Number.isSafeInteger(p.starts_at)||!Number.isSafeInteger(p.ends_at)||
+       p.starts_at<=0||p.starts_at>now||p.ends_at<=now||p.ends_at-p.starts_at>3600)return false;
+    const u=await core.currentUser(req,env);
+    return u?.role==='customer'&&u.id===p.member_id;
+  }catch{return false;}
+}
 const ADMIN_RECOVERY_ROUTES=new Set(['/admin.html','/admin.js','/api/admin/monthly-credit-return','/api/admin/lesson-not-held','/api/admin/refunds-stopped']);
 const MEMBER_RECOVERY_ASSETS=new Set(['/app','/app/','/app.html','/app.js']);
 // Signing and signed-only approval do not require Stripe credentials or sales opening.
@@ -7267,7 +7280,9 @@ export default { async fetch(req,env){
  const wantsSales=env.LINEN_LIVE_ACCEPTANCE_ENABLED==='true';
  const validLegalRef=legalRefReady(env);
  if(wantsSales&&!validLegalRef)warnLiveNames('linen_live_config_missing_or_invalid',['LINEN_PRODUCTION_LEGAL_APPROVAL_REF']);
- const salesOpen=active&&wantsSales&&validLegalRef;
+ const publicSales=active&&wantsSales&&validLegalRef;
+ const pilotSales=active&&validLegalRef&&!publicSales&&await pilotMember(req,env);
+ const salesOpen=publicSales||pilotSales;
  if(!active&&!legalRecovery&&!((adminRecovery||memberRecovery)&&dbReady)){
   if(path.startsWith('/api/linen-subscription/')||path.startsWith('/api/linen-single/'))
    return Response.json({error:'本番決済は接続確認中です'},{status:503,headers:RESPONSE_HEADERS});
