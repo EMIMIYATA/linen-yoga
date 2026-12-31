@@ -70,11 +70,18 @@ async function liveDatabaseReady(e){
 // Compare the authenticated Stripe account using the actual server key before its first outbound operation.
 async function verifyLiveStripeAccount(e,keyName,fetcher=globalThis.fetch){
  if(!liveReady(e)||!liveKey(e[keyName])||!/^acct_[A-Za-z0-9]{8,100}$/.test(e.LINEN_STRIPE_LIVE_ACCOUNT_ID||''))return false;
+ let reason='transport_error';
  try{
   const res=await fetcher('https://api.stripe.com/v1/account',{method:'GET',headers:{Authorization:'Bearer '+e[keyName]},redirect:'error',signal:AbortSignal.timeout(8000)});
-  if(res.ok){const a=await res.json();if(a?.object==='account'&&a.id===e.LINEN_STRIPE_LIVE_ACCOUNT_ID)return true;}
- }catch{}
- warnLiveNames('linen_stripe_account_check_failed',['LINEN_STRIPE_LIVE_ACCOUNT_ID',keyName]);
+  reason='http_'+res.status;
+  if(res.ok){
+   reason='invalid_json';
+   const a=await res.json();
+   if(a?.object==='account'&&a.id===e.LINEN_STRIPE_LIVE_ACCOUNT_ID)return true;
+   reason=a?.object==='account'?'account_id_mismatch':'unexpected_response';
+  }
+ }catch(err){if(err?.name==='TimeoutError'||err?.name==='AbortError')reason='timeout_or_abort';}
+ warnLiveNames('linen_stripe_account_check_failed',['LINEN_STRIPE_LIVE_ACCOUNT_ID',keyName,reason]);
  return false;
 }
 function checkedStripeFetcher(e,keyName,fetcher){
